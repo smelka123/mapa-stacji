@@ -232,4 +232,233 @@ const RAW_STATIONS = [
     [177, "al. Solidarności 2, Tczew", "Droga krajowa", "DK91", "pomorskie", 54.0921, 18.7783],
     [125, "ul. 1000-lecia 32, Bolesławiec", "Droga krajowa", "DK94", "dolnośląskie", 51.2632, 15.5651],
     [168, "ul. Zgorzelecka 24, Bolesławiec", "Droga krajowa", "DK94", "dolnośląskie", 51.2601, 15.5523],
-    [239, "ul. Spokojna,
+    [239, "ul. Spokojna, Legnica", "Droga krajowa", "DK94", "dolnośląskie", 51.2072, 16.1624],
+    [188, "ul. Spółdzielcza 1 b, Olkusz", "Droga krajowa", "DK94", "małopolskie", 50.2793, 19.5601],
+    [49, "ul. Legionów Polskich 2, Dąbrowa Górnicza", "Droga krajowa", "DK94", "śląskie", 50.3221, 19.1872],
+    [224, "ul. 11 Listopada 77A, Sosnowiec", "Droga krajowa", "DK94", "śląskie", 50.2864, 19.1553],
+    [4168, "ul. Gliwicka 3, Pyskowice", "Droga krajowa", "DK94", "śląskie", 50.3972, 18.6271],
+    [10, "ul. Żytnia 1A, Kielce", "Poza drogami krajowymi", "-", "świętokrzyskie", 50.8662, 20.6284],
+    [80, "ul. B. Krzywoustego 172, Wrocław", "Poza drogami krajowymi", "-", "dolnośląskie", 51.1441, 17.1152],
+    [166, "ul. Wrocławska 14, Trzebnica", "Poza drogami krajowymi", "-", "dolnośląskie", 51.3092, 17.0631],
+    [178, "ul. Żeromskiego 35, Wołów", "Poza drogami krajowymi", "-", "dolnośląskie", 51.3364, 16.6442],
+    [6, "ul. Szubińska 30a, Bydgoszcz", "Poza drogami krajowymi", "-", "kujawsko-pomorskie", 53.1121, 17.9813],
+    [20, "ul. Bernardyńska 9, Bydgoszcz", "Poza drogami krajowymi", "-", "kujawsko-pomorskie", 53.1213, 18.0062],
+    [102, "ul. Szosa Bydgoska 22, Inowrocław", "Poza drogami krajowymi", "-", "kujawsko-pomorskie", 52.7962, 18.2514],
+    [186, "ul. Narty 39, Lubień Kujawski", "Poza drogami krajowymi", "-", "kujawsko-pomorskie", 52.4041, 19.1642],
+    [4347, "ul. Kopernika 56, Ciechocinek", "Poza drogami krajowymi", "-", "kujawsko-pomorskie", 52.8793, 18.7951],
+    [96, "al. Zygmuntowskie 8, Lublin", "Poza drogami krajowymi", "-", "lubelskie", 51.2421, 22.5732],
+    [21, "ul. Myśliborska 45, Gorzów Wielkopolski", "Poza drogami krajowymi", "-", "lubuskie", 52.7482, 15.2284],
+    [16, "ul. Kusocińskiego 141, Łódź", "Poza drogami krajowymi", "-", "łódzkie", 51.7451, 19.3942],
+    [87, "ul. Jana Pawła II 61, Sieradz", "Poza drogami krajowymi", "-", "łódzkie", 51.5953, 18.7301],
+    [88, "ul. Łódzka 51, Piotrków Trybunalski", "Poza drogami krajowymi", "-", "łódzkie", 51.4182, 19.6854],
+    [91, "ul. Św. Teresy 70/72, Łódź", "Poza drogami krajowymi", "-", "łódzkie", 51.7971, 19.4232],
+    [46, "ul. Wielicka 31, Kraków", "Poza drogami krajowymi", "-", "małopolskie", 50.0382, 19.9631],
+    [47, "ul. Stara Droga 5, Krynica-Zdrój", "Poza drogami krajowymi", "-", "małopolskie", 49.4121, 20.9593],
+    [85, "ul. Akacjowa 9, Wróblowice", "Poza drogami krajowymi", "-", "małopolskie", 49.8823, 20.8441],
+    [639, "ul. Nowohucka 71, Kraków", "Poza drogami krajowymi", "-", "małopolskie", 50.0621, 20.0082],
+    [4201, "ul. Mościckiego 164, Tarnów", "Poza drogami krajowymi", "-", "małopolskie", 50.0154, 20.9551],
+    [1, "ul. Żyrardowska 26, Grodzisk Mazowiecki", "Poza drogami krajowymi", "-", "mazowieckie", 52.1042, 20.6251],
+    [15, "ul. Struga 102, Radom", "Poza drogami krajowymi", "-", "mazowieckie", 51.4041, 21.1743],
+    [18, "ul. Warszawska 2, Konstancin-Jeziorna", "Poza drogami krajowymi", "-", "mazowieckie", 52.0892, 21.1161],
+    [19, "ul. Okulickiego 1, Piaseczno", "Poza drogami krajowymi", "-", "mazowieckie", 52.0781, 21.0254],
+    [58, "ul. Warszawska 82, Sochaczew", "Poza drogami krajowymi", "-", "mazowieckie", 52.2293, 20.2451],
+    [92, "ul. Wyszogrodzka 19, Chodkowo-Działki", "Poza drogami krajowymi", "-", "mazowieckie", 52.4042, 20.3123],
+    [1322, "ul. Opolska 33, Niemodlin", "Poza drogami krajowymi", "-", "opolskie", 50.6421, 17.6192],
+    [26, "ul. Stawiskowska 55, Piątnica Poduchowna", "Poza drogami krajowymi", "-", "podlaskie", 53.1932, 22.0941],
+    [151, "ul. Gen. Kazimierza Pułaskiego 2, Suwałki", "Poza drogami krajowymi", "-", "podlaskie", 54.1014, 22.9312],
+    [64, "ul. Gdańska 103, Wejherowo", "Poza drogami krajowymi", "-", "pomorskie", 54.6051, 18.2483],
+    [76, "al. Grunwaldzka 258, Gdańsk", "Poza drogami krajowymi", "-", "pomorskie", 54.3952, 18.5791],
+    [78, "ul. Śląska 45, Gdynia", "Poza drogami krajowymi", "-", "pomorskie", 54.5123, 18.5322],
+    [123, "ul. Gdańska 26a, Kartuzy", "Poza drogami krajowymi", "-", "pomorskie", 54.3341, 18.2043],
+    [216, "ul. Wojska Polskiego 24, Kościerzyna", "Poza drogami krajowymi", "-", "pomorskie", 54.1222, 17.9811],
+    [13, "ul. Filasiewicza 2, Cieszyn", "Poza drogami krajowymi", "-", "śląskie", 49.7513, 18.6342],
+    [27, "ul. Wyzwolenia 16, Siemianowice Śląskie", "Poza drogami krajowymi", "-", "śląskie", 50.3131, 19.0184],
+    [56, "ul. Zielona 60, Węgierska Górka", "Poza drogami krajowymi", "-", "śląskie", 49.6072, 19.1231],
+    [98, "ul. Wolności 508, Zabrze", "Poza drogami krajowymi", "-", "śląskie", 50.2981, 18.8153],
+    [115, "ul. Władysława Jagiełły 3, Jastrzębie-Zdrój", "Poza drogami krajowymi", "-", "śląskie", 49.9512, 18.5981],
+    [167, "ul. Katowicka 77, Mysłowice", "Poza drogami krajowymi", "-", "śląskie", 50.2334, 19.1242],
+    [199, "ul. Tartaczna 1A, Kuźnia Raciborska", "Poza drogami krajowymi", "-", "śląskie", 50.2141, 18.3083],
+    [282, "ul. Chorzowska 90, Bytom", "Poza drogami krajowymi", "-", "śląskie", 50.3352, 18.9261],
+    [628, "ul. Kasprowicza 12, Wojkowice", "Poza drogami krajowymi", "-", "śląskie", 50.3641, 19.0483],
+    [4375, "ul. Łąka 28A, Łąka", "Poza drogami krajowymi", "-", "śląskie", 49.9652, 18.9021],
+    [4451, "ul. Porozumienia Dąbrowskiego 1980 30, Dąbrowa Górnicza", "Poza drogami krajowymi", "-", "śląskie", 50.3381, 19.2284],
+    [4492, "ul. Karola Miarki 13D, Piekary Śląskie", "Poza drogami krajowymi", "-", "śląskie", 50.3762, 18.9481],
+    [99, "ul. Mazowiecka 6, Kętrzyn", "Poza drogami krajowymi", "-", "warmińsko-mazurskie", 54.0761, 21.3752],
+    [61, "ul. Poznańska 28A, Jarocin", "Poza drogami krajowymi", "-", "wielkopolskie", 51.9732, 17.4981],
+    [143, "ul. Szczecińska 49, Stargard", "Poza drogami krajowymi", "-", "zachodniopomorskie", 53.3361, 15.0352],
+    [153, "ul. M. Curie-Skłodowskiej 28, Darłowo", "Poza drogami krajowymi", "-", "zachodniopomorskie", 54.4213, 16.4112]
+];
+
+const TYPE_COLORS = {
+    "Autostrada": "#dc2626",
+    "Droga ekspresowa": "#ea580c",
+    "Droga krajowa": "#2563eb",
+    "Poza drogami krajowymi": "#16a34a"
+};
+
+const map = L.map('map').setView([52.069, 19.480], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+const legend = L.control({ position: 'bottomright' });
+legend.onAdd = function() {
+    const div = L.DomUtil.create('div', 'legend');
+    div.innerHTML = Object.entries(TYPE_COLORS)
+        .map(([label, color]) => `<div><span class="legend-dot" style="background:${color}"></span>${label}</div>`)
+        .join('');
+    return div;
+};
+legend.addTo(map);
+
+const CACHE_KEY = 'stations_exact_v2';
+let exactCache = {};
+try {
+    exactCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+} catch (e) {}
+
+const stations = RAW_STATIONS.map(([id, address, type, road, voiv, lat, lon]) => ({
+    id, address, type, road, voiv,
+    coords: exactCache[id] || [lat, lon],
+    isExact: Boolean(exactCache[id]),
+    marker: null
+}));
+
+const voivSelect = document.getElementById('filter-voiv');
+[...new Set(stations.map(s => s.voiv))].sort().forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    voivSelect.appendChild(opt);
+});
+
+function isStationVisible(s) {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const voiv = document.getElementById('filter-voiv').value;
+    const type = document.getElementById('filter-type').value;
+
+    if (voiv && s.voiv !== voiv) return false;
+    if (type && s.type !== type) return false;
+    if (q) {
+        const hay = `${s.id} ${s.address} ${s.road} ${s.voiv} ${s.type}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+    }
+    return true;
+}
+
+function initMarkers() {
+    stations.forEach(s => {
+        const color = TYPE_COLORS[s.type] || '#2563eb';
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`;
+
+        s.marker = L.circleMarker(s.coords, {
+            radius: 7,
+            fillColor: color,
+            color: '#ffffff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+        }).bindPopup(`
+            <div style="font-size:13px; line-height:1.45;">
+                <b>Stacja nr ${s.id}</b><br>
+                ${s.address}<br>
+                <span style="color:#64748b;">${s.type}${s.road !== '-' ? ' (' + s.road + ')' : ''} • woj. ${s.voiv}</span><br>
+                <a href="${gmapsUrl}" target="_blank" rel="noopener" style="display:inline-block;margin-top:5px;color:#2563eb;">Otwórz w Google Maps &rarr;</a>
+            </div>
+        `).addTo(map);
+    });
+}
+
+function renderListAndMarkers() {
+    const listEl = document.getElementById('station-list');
+    listEl.innerHTML = '';
+    let visibleCount = 0;
+
+    stations.forEach(s => {
+        const visible = isStationVisible(s);
+        if (s.marker) {
+            if (visible && !map.hasLayer(s.marker)) s.marker.addTo(map);
+            if (!visible && map.hasLayer(s.marker)) map.removeLayer(s.marker);
+        }
+        if (!visible) return;
+
+        visibleCount++;
+        const item = document.createElement('div');
+        item.className = 'station-item';
+        const badgeColor = TYPE_COLORS[s.type] || '#2563eb';
+        item.innerHTML = `
+            <div class="station-top">
+                <span class="station-id">Nr ${s.id}</span>
+                <span class="badge" style="background:${badgeColor}">${s.road !== '-' ? s.road : 'Lokalna'}</span>
+            </div>
+            <div class="station-addr">${s.address}</div>
+            <div class="station-meta">woj. ${s.voiv}</div>
+        `;
+        item.addEventListener('click', () => {
+            map.flyTo(s.coords, 14, { duration: 0.6 });
+            if (s.marker) s.marker.openPopup();
+            document.getElementById('sidebar').classList.remove('open');
+        });
+        listEl.appendChild(item);
+    });
+
+    document.getElementById('count-visible').textContent = visibleCount;
+}
+
+document.getElementById('search-input').addEventListener('input', renderListAndMarkers);
+document.getElementById('filter-voiv').addEventListener('change', renderListAndMarkers);
+document.getElementById('filter-type').addEventListener('change', renderListAndMarkers);
+document.getElementById('toggle-sidebar').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+});
+
+// Ciche dociąganie dokładnego numeru budynku w tle (z limitem 3s na zapytanie)
+async function fetchWithTimeout(url, ms = 3000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+        return await fetch(url, { signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function refineExactAddresses() {
+    const pending = stations.filter(s => !s.isExact);
+    const BATCH = 10;
+
+    for (let i = 0; i < pending.length; i += BATCH) {
+        const batch = pending.slice(i, i + BATCH);
+        let updated = false;
+
+        await Promise.all(batch.map(async s => {
+            const q = `${s.address.replace(/^(ul\.|al\.)\s*/i, '')}, ${s.voiv}, Polska`;
+            const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&countryCode=POL&maxLocations=1&SingleLine=${encodeURIComponent(q)}`;
+            try {
+                const res = await fetchWithTimeout(url, 3000);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.candidates && data.candidates.length > 0) {
+                    const { x: lon, y: lat } = data.candidates[0].location;
+                    s.coords = [lat, lon];
+                    s.isExact = true;
+                    exactCache[s.id] = [lat, lon];
+                    if (s.marker) s.marker.setLatLng([lat, lon]);
+                    updated = true;
+                }
+            } catch (e) {}
+        }));
+
+        if (updated) {
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(exactCache)); } catch (e) {}
+        }
+    }
+}
+
+initMarkers();
+renderListAndMarkers();
+refineExactAddresses();
+</script>
+</body>
+</html>
