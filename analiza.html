@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="pl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analiza Matematyczna — Pochodne i Całki (dr Ewa Łobos, PŚ)</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* 3D Flashcard Flip Styles */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35rem 0;
+      margin: 0.4rem 0 !important;
+    }
+    /* Ukryty pasek przewijania (nawigacja zakładek) */
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Header & Global Progress -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Logo & Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+              ∫d
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Rachunek Różniczkowy i Całkowy
+              </h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Materiały: dr Ewa Łobos (Politechnika Śląska) • Listy 6, 7 i 8
+              </p>
+            </div>
+          </div>
+
+          <!-- Theme & Reset Buttons (Mobile visible) -->
+          <div class="flex items-center gap-2 md:hidden">
+            <button id="themeToggleMobile" type="button" title="Przełącz motyw" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              <span class="dark:hidden">🌙</span>
+              <span class="hidden dark:inline">☀️</span>
+            </button>
+            <button id="resetProgressBtnMobile" type="button" title="Zresetuj zapisany postęp" aria-label="Resetuj postęp" class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+              ↺
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Progress & Desktop Controls -->
+        <div class="flex items-center gap-4">
+          <div class="flex-1 md:w-64">
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-600 dark:text-slate-300">Ogólny postęp opanowania</span>
+              <span id="globalProgressText" class="font-bold text-brand-600 dark:text-brand-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="globalProgressBar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hidden md:flex items-center gap-2">
+            <button id="themeToggleDesktop" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+              <span class="dark:hidden">🌙 Ciemny</span>
+              <span class="hidden dark:inline">☀️ Jasny</span>
+            </button>
+            <button id="resetProgressBtn" type="button" title="Zresetuj zapisany postęp" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/60 transition">
+              Resetuj
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Navigation Tabs -->
+      <nav class="flex overflow-x-auto no-scrollbar gap-1.5 pb-2.5 pt-1" aria-label="Główna nawigacja">
+        <button data-tab="flashcards" class="nav-tab active shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow-sm">
+          <span>🗂️</span>
+          <span>1. Fiszki & Powtórki</span>
+          <span id="badgeFlashcards" class="text-xs px-1.5 py-0.5 rounded-md bg-white/20 text-white">0/0</span>
+        </button>
+        <button data-tab="tasks" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>📝</span>
+          <span>2. Baza Zadań (Banalne → Boss)</span>
+          <span id="badgeTasks" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0/0</span>
+        </button>
+        <button data-tab="trainer" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🎯</span>
+          <span>3. Trener Wyboru Metody</span>
+        </button>
+        <button data-tab="lab" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>📈</span>
+          <span>4. Laboratorium Wizualne</span>
+        </button>
+        <button data-tab="cheatsheet" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span>🧭</span>
+          <span>5. Ściąga Algorytmiczna</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Box (Replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirm Modal for Reset -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Zresetować cały postęp nauki?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+        Spowoduje to wyczyszczenie opanowanych fiszek, zaliczonych zadań oraz wyniku w Trenerze Wyboru Metody.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+          Anuluj
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">
+          Tak, wyczyść postęp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: SYSTEM FISZEK (FISZKI & POWTÓRKI)                   -->
+    <!-- ========================================================= -->
+    <section id="tab-flashcards" class="tab-panel space-y-6">
+      <!-- Category & Filter Controls -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Category Pills -->
+          <div class="flex flex-wrap gap-2" id="fcCategoryFilters">
+            <button data-cat="all" class="fc-cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 text-white transition">
+              Wszystkie (<span id="count-all">0</span>)
+            </button>
+            <button data-cat="pochodne" class="fc-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Wzory: Pochodne (<span id="count-pochodne">0</span>)
+            </button>
+            <button data-cat="calki" class="fc-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Wzory: Całki (<span id="count-calki">0</span>)
+            </button>
+            <button data-cat="twierdzenia" class="fc-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Twierdzenia i Pułapki (<span id="count-twierdzenia">0</span>)
+            </button>
+            <button data-cat="strategie" class="fc-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Strategie i Podstawienia (<span id="count-strategie">0</span>)
+            </button>
+          </div>
+
+          <!-- Extra Options -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300 cursor-pointer select-none">
+              <input type="checkbox" id="fcOnlyReview" class="rounded text-amber-600 focus:ring-amber-500" />
+              <span>Tylko do powtórki (<span id="reviewCountText">0</span>)</span>
+            </label>
+            <button id="fcShuffleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+              <span>🔀</span>
+              <span>Potasuj</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Arena -->
+      <div class="max-w-3xl mx-auto space-y-5">
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 px-1">
+          <span id="fcPositionLabel" class="font-semibold">Fiszka 1 z 1</span>
+          <span id="fcStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            Nowa
+          </span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div id="fcCardWrapper" class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none" title="Kliknij lub naciśnij Spację, aby obrócić">
+          <div id="fcCardInner" class="relative w-full h-full transform-style-3d">
+            <!-- FRONT -->
+            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-lg flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fcFrontTag" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
+                  Kategoria
+                </span>
+                <span class="text-xs text-slate-400 flex items-center gap-1">
+                  <span>Kliknij lub</span>
+                  <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Spacja</kbd>
+                </span>
+              </div>
+              <div id="fcFrontContent" class="my-auto text-center text-lg sm:text-2xl font-semibold text-slate-900 dark:text-white leading-relaxed overflow-y-auto max-h-56 px-2">
+                <!-- Dynamic Front -->
+              </div>
+              <div class="text-center text-xs text-slate-400">
+                Przód fiszki • Pytanie / Wzór do uzupełnienia
+              </div>
+            </div>
+
+            <!-- BACK -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-brand-50 via-white to-indigo-50 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60 border-2 border-brand-400 dark:border-brand-600 rounded-3xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                  Odpowiedź & Wyjaśnienie
+                </span>
+                <span class="text-xs text-slate-400">Kliknij, aby wrócić</span>
+              </div>
+              <div id="fcBackContent" class="my-auto text-center text-base sm:text-xl font-medium text-slate-900 dark:text-white leading-relaxed overflow-y-auto max-h-60 px-2">
+                <!-- Dynamic Back -->
+              </div>
+              <div id="fcBackNote" class="text-center text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/70 rounded-xl py-2 px-3">
+                <!-- Dynamic Note -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button id="fcPrevBtn" type="button" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2 shadow-sm">
+            <span>←</span>
+            <span>Poprzednia</span>
+          </button>
+
+          <button id="fcReviewBtn" type="button" class="p-3.5 rounded-2xl bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 font-semibold text-sm hover:bg-amber-200 dark:hover:bg-amber-900/70 transition flex items-center justify-center gap-2 shadow-sm">
+            <span>🔁</span>
+            <span>Do powtórki</span>
+          </button>
+
+          <button id="fcMasteredBtn" type="button" class="p-3.5 rounded-2xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-sm">
+            <span>✅</span>
+            <span>Umiem to!</span>
+          </button>
+
+          <button id="fcNextBtn" type="button" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2 shadow-sm">
+            <span>Następna</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <p class="text-center text-xs text-slate-400">
+          Skróty klawiszowe: <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">Spacja</kbd> obrót • <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">←</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">→</kbd> zmiana karty • <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">1</kbd> do powtórki • <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded">2</kbd> umiem to
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: BAZA ZADAŃ (OD BANALNYCH PO ZAAWANSOWANE)          -->
+    <!-- ========================================================= -->
+    <section id="tab-tasks" class="tab-panel hidden space-y-6">
+      <!-- Filters Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- Topic Filter -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Dział:</span>
+            <button data-topic="all" class="task-topic-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 text-white transition">
+              Wszystkie
+            </button>
+            <button data-topic="pochodne" class="task-topic-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Pochodne i Zastosowania
+            </button>
+            <button data-topic="calki" class="task-topic-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Całki Nieoznaczone
+            </button>
+          </div>
+
+          <!-- Status Filter -->
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" id="taskHideCompleted" class="rounded text-brand-600 focus:ring-brand-500" />
+            <span>Ukryj już zaliczone</span>
+          </label>
+        </div>
+
+        <!-- Difficulty Filter -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Poziom:</span>
+          <button data-level="all" class="task-level-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 transition">
+            Wszystkie poziomy
+          </button>
+          <button data-level="1" class="task-level-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition">
+            1. Banalne na start
+          </button>
+          <button data-level="2" class="task-level-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition">
+            2. Podstawowe techniki
+          </button>
+          <button data-level="3" class="task-level-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition">
+            3. Poziom Kolokwium
+          </button>
+          <button data-level="4" class="task-level-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition">
+            4. Zaawansowane / Boss
+          </button>
+        </div>
+      </div>
+
+      <!-- Tasks Grid -->
+      <div id="tasksListContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Dynamically rendered tasks -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: TRENER WYBORU METODY ("CO TU ZASTOSOWAĆ?")          -->
+    <!-- ========================================================= -->
+    <section id="tab-trainer" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+          <!-- Header & Stats -->
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Trening intuicji egzaminacyjnej</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
+                Co tu zastosować jako pierwszy krok?
+              </h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-center">
+                <div class="text-[11px] uppercase font-bold text-slate-400">Wynik</div>
+                <div id="trainerScore" class="text-base font-extrabold text-slate-900 dark:text-white">0 / 0</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-center">
+                <div class="text-[11px] uppercase font-bold text-amber-600 dark:text-amber-400">Seria 🔥</div>
+                <div id="trainerStreak" class="text-base font-extrabold text-amber-700 dark:text-amber-300">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question Progress -->
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span id="trainerQNumber">Pytanie 1 z 15</span>
+            <span id="trainerQSource" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Źródło</span>
+          </div>
+
+          <!-- Math Problem Display -->
+          <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center">
+            <div class="text-xs text-slate-500 dark:text-slate-400 mb-2">Wybierz optymalną strategię dla wyrażenia:</div>
+            <div id="trainerExpression" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white py-2">
+              <!-- KaTeX problem -->
+            </div>
+          </div>
+
+          <!-- Options -->
+          <div id="trainerOptions" class="grid grid-cols-1 gap-3">
+            <!-- 4 interactive option buttons -->
+          </div>
+
+          <!-- Explanation Feedback -->
+          <div id="trainerFeedback" class="hidden rounded-2xl p-5 border text-sm leading-relaxed space-y-2">
+            <div id="trainerFeedbackTitle" class="font-bold text-base"></div>
+            <div id="trainerFeedbackBody"></div>
+          </div>
+
+          <!-- Next Question Button -->
+          <div class="flex justify-between items-center pt-2">
+            <button id="trainerRestartBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline">
+              Zacznij serię od nowa
+            </button>
+            <button id="trainerNextBtn" type="button" class="hidden px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md transition">
+              Następny przykład →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: LABORATORIUM WIZUALNE (CANVAS)                     -->
+    <!-- ========================================================= -->
+    <section id="tab-lab" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Controls Panel -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Geometria pochodnej i całki</span>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              Funkcja $f(x)$, styczna $f'(x_0)$ i pierwotna $F(x)+C$
+            </h2>
+          </div>
+
+          <!-- Function Selector -->
+          <div class="space-y-1.5">
+            <label for="labFuncSelect" class="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
+              Wybierz funkcję $f(x)$:
+            </label>
+            <select id="labFuncSelect" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500">
+              <option value="cubic">f(x) = x³ - 3x  (ekstrema i punkt przegięcia)</option>
+              <option value="sin">f(x) = sin(x)  (trygonometria)</option>
+              <option value="gauss">f(x) = x · exp(-x²/2)  (Lista 7, zad. V.6)</option>
+            </select>
+          </div>
+
+          <!-- Slider x0 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-600 dark:text-slate-300">Punkt styczności $x_0$:</span>
+              <span id="labX0Val" class="font-mono font-bold text-rose-600 dark:text-rose-400">1.00</span>
+            </div>
+            <input id="labX0Slider" type="range" min="-2.5" max="2.5" step="0.05" value="1.0" class="w-full accent-rose-600 cursor-pointer" />
+          </div>
+
+          <!-- Slider C -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-600 dark:text-slate-300">Stała całkowania $C$ w $F(x)+C$:</span>
+              <span id="labCVal" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0.00</span>
+            </div>
+            <input id="labCSlider" type="range" min="-3" max="3" step="0.1" value="0" class="w-full accent-emerald-600 cursor-pointer" />
+            <p class="text-[11px] text-slate-400">
+              Przesuwając $C$, zmieniasz pionowe położenie krzywej $F(x)+C$, ale jej nachylenie w każdym punkcie pozostaje równe $f(x)$!
+            </p>
+          </div>
+
+          <!-- Live Readout Box -->
+          <div id="labReadout" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+            <!-- Dynamic math readout -->
+          </div>
+        </div>
+
+        <!-- Right Canvas Panel -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col">
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-1.5 rounded bg-brand-600 inline-block"></span>
+              <span>Funkcja $y = f(x)$</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-1.5 rounded bg-rose-500 inline-block"></span>
+              <span>Styczna w punkcie $(x_0, f(x_0))$</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-1.5 rounded bg-amber-500 border-b border-dashed inline-block"></span>
+              <span>Pochodna $y = f'(x)$</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-1.5 rounded bg-emerald-500 inline-block"></span>
+              <span>Całka nieoznaczona $y = F(x) + C$</span>
+            </div>
+          </div>
+
+          <div id="labCanvasContainer" class="relative w-full h-[380px] sm:h-[440px] rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <canvas id="labCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: ŚCIĄGA ALGORYTMICZNA (WYKŁAD DR EWY ŁOBOS)         -->
+    <!-- ========================================================= -->
+    <section id="tab-cheatsheet" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Column 1: 6-etapowe badanie przebiegu zmienności funkcji -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">
+              f'(x)
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Badanie przebiegu zmienności funkcji</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">6-etapowy algorytm z wykładu (slajd 68/68)</p>
+            </div>
+          </div>
+
+          <ol class="space-y-3.5 text-sm">
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">1. Dziedzina i własności podstawowe</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Wyznacz $D_f$, punkty przecięcia z osiami ($x=0$ oraz $f(x)=0$), parzystość $f(-x)=f(x)$, nieparzystość $f(-x)=-f(x)$ i okresowość.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">2. Granice na krańcach dziedziny i asymptoty</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Oblicz granice w punktach wyrzuconych z dziedziny (asymptoty pionowe) oraz w $\pm\infty$ (asymptoty ukośne $y=ax+b$ i poziome).
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">3. Analiza pierwszej pochodnej (Monotoniczność i Ekstrema)</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Wyznacz $D_{f'}$ i zapisz $f'(x)$ w postaci iloczynowej/ilorazowej. Znajdź punkty krytyczne ($f'(x)=0$ lub $f'(x)$ nie istnieje). Jeśli $f$ jest ciągła w $a$ i $f'$ zmienia znak: z $+$ na $-$ mamy <strong>maksimum lokalne</strong>, z $-$ na $+$ <strong>minimum lokalne</strong>.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">4. Analiza drugiej pochodnej (Wypukłość i Punkty Przegięcia)</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Gdy $f''(x) > 0$, funkcja jest <strong>wypukła</strong> (concave up $\cup$). Gdy $f''(x) < 0$, funkcja jest <strong>wklęsła</strong> (concave down $\cap$). Jeśli $f$ jest ciągła w $a$ i $f''$ zmienia znak przy przejściu przez $a$, to $P(a, f(a))$ jest <strong>punktem przegięcia</strong>.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">5. Tabela zmienności (ze strzałkami)</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Zbierz przedziały dziedziny, znaki $f'(x)$ oraz $f''(x)$ w jednej tabeli, łącząc monotoniczność i wypukłość w jednym kształcie krzywej.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">6. Szkic wykresu funkcji</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Narysuj asymptoty, zaznacz ekstrema, punkty przegięcia oraz miejsca zerowe i połącz je zgodnie ze strzałkami w tabeli.
+              </p>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Column 2: Algorytm "Jak rozbroić każdą całkę nieoznaczoną" -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg">
+              ∫dx
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">Jak rozbroić każdą całkę nieoznaczoną?</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Drzewko decyzyjne krok po kroku (Wykład 07)</p>
+            </div>
+          </div>
+
+          <div class="space-y-3.5 text-sm">
+            <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60">
+              <div class="font-bold text-emerald-800 dark:text-emerald-300 mb-1">Krok 1: Uprość algebraicznie i sprawdź wzory podstawowe</div>
+              <p class="text-slate-700 dark:text-slate-300 text-xs sm:text-sm">
+                Rozbij sumę w liczniku na osobne ułamki, zamień pierwiastki na potęgi ułamkowe, użyj jedynki trygonometrycznej lub wzoru $\int \frac{f'(x)}{f(x)}dx = \ln|f(x)| + C$.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">Krok 2: Szukaj podstawienia prostego $t = g(x)$</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Jeśli w całce widać funkcję wewnętrzną $g(x)$ oraz jej pochodną $g'(x)$ (z dokładnością do stałej), podstaw $t = g(x), \, dt = g'(x)dx$.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">Krok 3: Iloczyn różnych typów funkcji → Przez części (LIATE)</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Wzór: $\int u v' dx = u v - \int u' v dx$. Jako $u$ (do różniczkowania) wybieramy według hierarchii <strong>LIATE</strong>: <strong>L</strong>ogarytmiczne, <strong>I</strong>nverse (cyklometryczne), <strong>A</strong>lgebraiczne (wielomiany), <strong>T</strong>rygonometryczne, <strong>E</strong>ksponencjalne ($e^x$).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">Krok 4: Funkcja wymierna $\int \frac{P_n(x)}{Q_m(x)} dx$</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                Jeśli $n \ge m$ → najpierw <strong>dzielenie wielomianów</strong>. Gdy $n < m$ → rozłóż $Q_m(x)$ na czynniki liniowe i nierozkładalne trójmiany ($\Delta < 0$), a następnie rozbij na <strong>ułamki proste</strong>.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">Krok 5: Całki trygonometryczne $\int R(\sin x, \cos x) dx$</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                • Nieparzysta potęga $\cos x$ → $t = \sin x$.<br/>
+                • Nieparzysta potęga $\sin x$ → $t = \cos x$.<br/>
+                • Parzyste potęgi lub $\tan x, \cot x$ → $t = \tan x$ ($dx = \frac{dt}{1+t^2}$).<br/>
+                • W ostateczności: <strong>UPT</strong> $t = \tan\frac{x}{2}$ ($\sin x = \frac{2t}{1+t^2}, \cos x = \frac{1-t^2}{1+t^2}, dx = \frac{2dt}{1+t^2}$).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+              <div class="font-bold text-brand-600 dark:text-brand-400 mb-1">Krok 6: Całki niewymierne (pierwiastki)</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                • Różne stopnie pierwiastka $\sqrt[n_1]{x}, \sqrt[n_2]{x}$ → $t = \sqrt[NWW]{x}$.<br/>
+                • Pierwiastek z homografii $\sqrt[n]{\frac{ax+b}{cx+d}}$ → podstaw cały pierwiastek jako $t$.<br/>
+                • $\int \frac{P_n(x)}{\sqrt{ax^2+bx+c}} dx$ → <strong>metoda współczynników nieoznaczonych</strong>.<br/>
+                • Inne $\sqrt{ax^2+bx+c}$ → jedno z <strong>3 podstawień Eulera</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    Opracowano na podstawie wykładów i list zadań dr Ewy Łobos (Wydział Matematyki Stosowanej, Politechnika Śląska). Powodzenia na kolokwium!
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & DATA                       -->
+  <!-- ========================================================= -->
+  <script>
+    // ===========================================================
+    // 1. BAZA FISZEK (Oparta na PDF-ach dr Ewy Łobos)
+    // ===========================================================
+    const FLASHCARDS_DATA = [
+      // --- KATEGORIA 1: WZORY POCHODNE (12 fiszek) ---
+      {
+        id: 'p1',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodna stałej oraz funkcji potęgowej:<br/>$$(c)\' = ? \\qquad (x^s)\' = ?$$',
+        back: '$$(c)\' = 0 \\quad (c \\in \\mathbb{R})$$ $$(x^s)\' = s \\cdot x^{s-1} \\quad (s \\in \\mathbb{R})$$',
+        note: 'Szczególne przypadki: $(\\frac{1}{x})\' = -\\frac{1}{x^2}$ oraz $(\\sqrt{x})\' = \\frac{1}{2\\sqrt{x}}$.'
+      },
+      {
+        id: 'p2',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne odwrotności i pierwiastka kwadratowego:<br/>$$\\left(\\frac{1}{x}\\right)\' = ? \\qquad (\\sqrt{x})\' = ?$$',
+        back: '$$\\left(\\frac{1}{x}\\right)\' = -\\frac{1}{x^2} \\qquad (\\sqrt{x})\' = \\frac{1}{2\\sqrt{x}}$$',
+        note: 'Warto znać na pamięć — pojawiają się w niemal każdym zadaniu z Listy 6!'
+      },
+      {
+        id: 'p3',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne funkcji wykładniczych:<br/>$$(e^x)\' = ? \\qquad (a^x)\' = ?$$',
+        back: '$$(e^x)\' = e^x$$ $$(a^x)\' = a^x \\ln a \\quad (a > 0, a \\neq 1)$$',
+        note: 'Uwaga na pułapkę: $(2^x)\' = 2^x \\ln 2$, a nie $x \\cdot 2^{x-1}$!'
+      },
+      {
+        id: 'p4',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne funkcji logarytmicznych:<br/>$$(\\ln x)\' = ? \\qquad (\\log_a x)\' = ?$$',
+        back: '$$(\\ln x)\' = \\frac{1}{x}$$ $$(\\log_a x)\' = \\frac{1}{x \\ln a} \\quad (a > 0, a \\neq 1)$$',
+        note: 'Dziedziną pochodnej jest tu przedział $(0, +\\infty)$.'
+      },
+      {
+        id: 'p5',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne sinusa i cosinusa:<br/>$$(\\sin x)\' = ? \\qquad (\\cos x)\' = ?$$',
+        back: '$$(\\sin x)\' = \\cos x$$ $$(\\cos x)\' = -\\sin x$$',
+        note: 'Pamiętaj o minusie przy pochodnej z $\\cos x$ (odwrotnie niż w całkach!).'
+      },
+      {
+        id: 'p6',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne tangensa i cotangensa:<br/>$$(\\tan x)\' = ? \\qquad (\\cot x)\' = ?$$',
+        back: '$$(\\tan x)\' = \\frac{1}{\\cos^2 x}$$ $$(\\cot x)\' = -\\frac{1}{\\sin^2 x}$$',
+        note: 'Wyprowadza się je z pochodnej ilorazu $\\frac{\\sin x}{\\cos x}$ oraz $\\frac{\\cos x}{\\sin x}$.'
+      },
+      {
+        id: 'p7',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne funkcji cyklometrycznych $\\arcsin x$ oraz $\\arccos x$:<br/>$$(\\arcsin x)\' = ? \\qquad (\\arccos x)\' = ?$$',
+        back: '$$(\\arcsin x)\' = \\frac{1}{\\sqrt{1-x^2}}$$ $$(\\arccos x)\' = -\\frac{1}{\\sqrt{1-x^2}}$$',
+        note: 'Dziedziną samej funkcji jest $\\langle -1, 1 \\rangle$, ale dziedziną pochodnej jest przedział otwarty $(-1, 1)$!'
+      },
+      {
+        id: 'p8',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne funkcji cyklometrycznych $\\arctan x$ oraz $\\operatorname{arccot} x$:<br/>$$(\\arctan x)\' = ? \\qquad (\\operatorname{arccot} x)\' = ?$$',
+        back: '$$(\\arctan x)\' = \\frac{1}{1+x^2}$$ $$(\\operatorname{arccot} x)\' = -\\frac{1}{1+x^2}$$',
+        note: 'Brak pierwiastka w mianowniku, znak plus między $1$ a $x^2$, dziedzina to całe $\\mathbb{R}$.'
+      },
+      {
+        id: 'p9',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodne funkcji hiperbolicznych:<br/>$$(\\sinh x)\' = ? \\quad (\\cosh x)\' = ? \\quad (\\tanh x)\' = ? \\quad (\\coth x)\' = ?$$',
+        back: '$$(\\sinh x)\' = \\cosh x, \\qquad (\\cosh x)\' = \\sinh x$$ $$(\\tanh x)\' = \\frac{1}{\\cosh^2 x}, \\qquad (\\coth x)\' = -\\frac{1}{\\sinh^2 x}$$',
+        note: 'Zauważ, że $(\\cosh x)\' = +\\sinh x$ (bez minusa!), gdzie $\\sinh x = \\frac{e^x-e^{-x}}{2}$, $\\cosh x = \\frac{e^x+e^{-x}}{2}$.'
+      },
+      {
+        id: 'p10',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodna iloczynu oraz ilorazu funkcji:<br/>$$(f \\cdot g)\' = ? \\qquad \\left(\\frac{f}{g}\\right)\' = ?$$',
+        back: '$$(f \\cdot g)\' = f\'g + fg\'$$ $$\\left(\\frac{f}{g}\\right)\' = \\frac{f\'g - fg\'}{g^2} \\quad (g \\neq 0)$$',
+        note: 'W ilorazie w liczniku jest MINUS: najpierw pochodna licznika razy mianownik!'
+      },
+      {
+        id: 'p11',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Pochodna funkcji złożonej (reguła łańcuchowa) oraz pochodna funkcji odwrotnej:<br/>$$(g[f(x)])\' = ? \\qquad (f^{-1})\'(y_0) = ?$$',
+        back: '$$(g[f(x)])\' = g\'[f(x)] \\cdot f\'(x)$$ $$(f^{-1})\'(y_0) = \\frac{1}{f\'(x_0)} \\quad (y_0 = f(x_0), f\'(x_0) \\neq 0)$$',
+        note: 'Reguła łańcuchowa: „obieramy cebulę” od funkcji najbardziej zewnętrznej do wewnętrznej.'
+      },
+      {
+        id: 'p12',
+        cat: 'pochodne',
+        catLabel: 'Wzory: Pochodne',
+        front: 'Jak obliczyć pochodną funkcji typu $y = [f(x)]^{g(x)}$, np. $y = x^{\\sin x}$ (pochodna logarytmiczna)?',
+        back: 'Korzystamy z tożsamości $u = e^{\\ln u}$ (dla $u > 0$):<br/>$$x^{\\sin x} = e^{\\ln(x^{\\sin x})} = e^{\\sin x \\cdot \\ln x}$$ i różniczkujemy jako funkcję złożoną.',
+        note: 'Nie wolno tu używać wzoru na $(x^s)\'$ ani $(a^x)\'$, bo zarówno podstawa, jak i wykładnik zależą od $x$!'
+      },
+
+      // --- KATEGORIA 2: WZORY CAŁKI (8 fiszek) ---
+      {
+        id: 'c1',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Podstawowe całki z zera, potęgi oraz odwrotności $x$:<br/>$$\\int 0\\,dx = ? \\qquad \\int x^n\\,dx = ? \\qquad \\int \\frac{1}{x}\\,dx = ?$$',
+        back: '$$\\int 0\\,dx = C \\qquad \\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C \\;(n \\neq -1)$$ $$\\int \\frac{1}{x}\\,dx = \\ln|x| + C$$',
+        note: 'Pamiętaj o wartości bezwzględnej w $\\ln|x|$ oraz stałej $+C$!'
+      },
+      {
+        id: 'c2',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Całki funkcji wykładniczych:<br/>$$\\int e^x\\,dx = ? \\qquad \\int e^{kx}\\,dx = ? \\qquad \\int a^x\\,dx = ?$$',
+        back: '$$\\int e^x\\,dx = e^x + C \\qquad \\int e^{kx}\\,dx = \\frac{1}{k}e^{kx} + C \\;(k \\neq 0)$$ $$\\int a^x\\,dx = \\frac{a^x}{\\ln a} + C \\;(a > 0, a \\neq 1)$$',
+        note: 'W całce z $a^x$ dzielimy przez $\\ln a$ (w pochodnej mnożyliśmy).'
+      },
+      {
+        id: 'c3',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Całki podstawowych funkcji trygonometrycznych:<br/>$$\\int \\sin x\\,dx = ? \\qquad \\int \\cos x\\,dx = ?$$ $$\\int \\sin(kx)\\,dx = ? \\qquad \\int \\cos(kx)\\,dx = ?$$',
+        back: '$$\\int \\sin x\\,dx = -\\cos x + C \\qquad \\int \\cos x\\,dx = \\sin x + C$$ $$\\int \\sin(kx)\\,dx = -\\frac{1}{k}\\cos(kx) + C \\qquad \\int \\cos(kx)\\,dx = \\frac{1}{k}\\sin(kx) + C$$',
+        note: 'Minus pojawia się przy całkowaniu $\\sin x$, ponieważ $(-\\cos x)\' = \\sin x$.'
+      },
+      {
+        id: 'c4',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Całki prowadzące do tangensa i cotangensa:<br/>$$\\int \\frac{dx}{\\cos^2 x} = ? \\qquad \\int \\frac{dx}{\\sin^2 x} = ?$$',
+        back: '$$\\int \\frac{dx}{\\cos^2 x} = \\tan x + C$$ $$\\int \\frac{dx}{\\sin^2 x} = -\\cot x + C$$',
+        note: 'Często występują ukryte np. jako $\\int \\cot^2 x\\,dx = \\int (\\frac{1}{\\sin^2 x} - 1)\\,dx = -\\cot x - x + C$.'
+      },
+      {
+        id: 'c5',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Całki prowadzące do funkcji cyklometrycznych:<br/>$$\\int \\frac{dx}{\\sqrt{1-x^2}} = ? \\qquad \\int \\frac{dx}{1+x^2} = ?$$',
+        back: '$$\\int \\frac{dx}{\\sqrt{1-x^2}} = \\arcsin x + C$$ $$\\int \\frac{dx}{1+x^2} = \\arctan x + C$$',
+        note: 'Wersje uogólnione: $\\int \\frac{dx}{\\sqrt{a^2-x^2}} = \\arcsin\\frac{x}{a} + C$ oraz $\\int \\frac{dx}{a^2+x^2} = \\frac{1}{a}\\arctan\\frac{x}{a} + C$.'
+      },
+      {
+        id: 'c6',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Całki funkcji hiperbolicznych:<br/>$$\\int \\sinh x\\,dx = ? \\quad \\int \\cosh x\\,dx = ? \\quad \\int \\frac{dx}{\\cosh^2 x} = ? \\quad \\int \\frac{dx}{\\sinh^2 x} = ?$$',
+        back: '$$\\int \\sinh x\\,dx = \\cosh x + C, \\qquad \\int \\cosh x\\,dx = \\sinh x + C$$ $$\\int \\frac{dx}{\\cosh^2 x} = \\tanh x + C, \\qquad \\int \\frac{dx}{\\sinh^2 x} = -\\coth x + C$$',
+        note: 'Komplet wzorów 12–15 z tablicy całek PŚ.'
+      },
+      {
+        id: 'c7',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Niezwykle użyteczny wzór logarytmiczny (Wniosek 1 z wykładu):<br/>$$\\int \\frac{f\'(x)}{f(x)}\\,dx = ?$$',
+        back: '$$\\int \\frac{f\'(x)}{f(x)}\\,dx = \\ln|f(x)| + C \\quad (f(x) \\neq 0)$$',
+        note: 'Gdy w liczniku stoi pochodna mianownika (lub brakuje tylko stałej), wynik to od razu logarytm z mianownika!'
+      },
+      {
+        id: 'c8',
+        cat: 'calki',
+        catLabel: 'Wzory: Całki',
+        front: 'Wzór na całkowanie przez części oraz przez podstawienie:<br/>$$\\int u(x)v\'(x)\\,dx = ? \\qquad \\int f[g(x)]g\'(x)\\,dx = ?$$',
+        back: '$$\\int u(x)v\'(x)\\,dx = u(x)v(x) - \\int u\'(x)v(x)\\,dx$$ $$\\int f[g(x)]g\'(x)\\,dx = \\left[\\begin{smallmatrix} t = g(x) \\\\ dt = g\'(x)dx \\end{smallmatrix}\\right] = \\int f(t)\\,dt = F[g(x)] + C$$',
+        note: 'Przy podstawieniu w całce nieoznaczonej NIE WOLNO zapomnieć o powrocie z zmiennej $t$ do $x$!'
+      },
+
+      // --- KATEGORIA 3: TWIERDZENIA I PUŁAPKI EGZAMINACYJNE ---
+      {
+        id: 't1',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Definicja pochodnej funkcji $f$ w punkcie $a$ oraz jej interpretacja geometryczna:',
+        back: '$$f\'(a) = \\lim_{\\Delta x \\to 0} \\frac{f(a+\\Delta x) - f(a)}{\\Delta x}$$ (o ile granica istnieje i jest skończona).<br/>Geometrycznie: $f\'(a) = \\tan \\alpha$ to <strong>współczynnik kierunkowy stycznej</strong> do wykresu w punkcie $(a, f(a))$.',
+        note: 'Styczna jest granicznym położeniem siecznej, gdy $\\Delta x \\to 0$.'
+      },
+      {
+        id: 't2',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Równanie stycznej oraz równanie normalnej do krzywej $y = f(x)$ w punkcie $(a, f(a))$:',
+        back: '<strong>Styczna:</strong> $$y - f(a) = f\'(a)(x - a)$$<br/><strong>Normalna</strong> (prostopadła do stycznej):<br/>$$y - f(a) = -\\frac{1}{f\'(a)}(x - a) \\; (f\'(a) \\neq 0) \\quad \\text{lub} \\quad x = a \\; (f\'(a) = 0)$$',
+        note: 'Warunek prostopadłości prostych: $a_1 \\cdot a_2 = -1$.'
+      },
+      {
+        id: 't3',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Pułapka: Czy każda funkcja ciągła jest różniczkowalna? Podaj sztandarowy kontrprzykład z wykładu.',
+        back: '<strong>NIE!</strong> Różniczkowalność $\\Rightarrow$ ciągłość, ale w drugą stronę to nie działa.<br/>Kontrprzykład: $f(x) = |x|$ jest ciągła w $0$, ale nie ma pochodnej w $0$ ($f\'_+(0)=1 \\neq f\'_-(0)=-1$).',
+        note: 'Wykres funkcji różniczkowalnej musi być „gładki” — nie może mieć ostrza ani pionowej stycznej.'
+      },
+      {
+        id: 't4',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Co to jest różniczka funkcji $df|_{x_0}$ i jak stosujemy ją do obliczeń przybliżonych?',
+        back: '$$df|_{x_0} = f\'(x_0)\\Delta x$$ to liniowa część przyrostu wartości funkcji.<br/>Wzór przybliżony dla $\\Delta x \\approx 0$:<br/>$$f(x_0 + \\Delta x) \\approx f(x_0) + f\'(x_0)\\Delta x$$',
+        note: 'Przybliżenia inżynierskie dla $\\Delta x \\approx 0$: $\\sin(\\Delta x) \\approx \\Delta x$, $\\arcsin(\\Delta x) \\approx \\Delta x$, $e^{\\Delta x} \\approx 1 + \\Delta x$.'
+      },
+      {
+        id: 't5',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Twierdzenie Rolle\'a oraz Twierdzenie Lagrange\'a o wartości średniej — jaka jest między nimi różnica?',
+        back: '<strong>Rolle\'a:</strong> Jeśli $f$ ciągła na $\\langle a,b \\rangle$, różniczkowalna w $(a,b)$ i $f(a)=f(b)$, to $\\exists_{c \\in (a,b)} f\'(c) = 0$ (styczna pozioma).<br/><strong>Lagrange\'a:</strong> Bez warunku $f(a)=f(b)$ istnieje $c \\in (a,b)$ takie, że $$f\'(c) = \\frac{f(b)-f(a)}{b-a}$$ (styczna równoległa do siecznej).',
+        note: 'Z tw. Lagrange\'a wynikają kryteria monotoniczności: $f\'(x)>0$ na przedziale otwartym $I \\Rightarrow f$ rosnąca na $I$.'
+      },
+      {
+        id: 't6',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Pułapka z monotonicznością: $f(x) = \\frac{1}{x}$ ma $f\'(x) = -\\frac{1}{x^2} < 0$ dla każdego $x \\neq 0$. Czy $f$ jest malejąca w całej dziedzinie?',
+        back: '<strong>NIE!</strong> Wnioski z tw. Lagrange\'a działają <strong>tylko na przedziałach</strong>.<br/>$f(x)=\\frac{1}{x}$ jest malejąca w $(-\\infty, 0)$ i osobno w $(0, +\\infty)$, ale nie w ich sumie (bo $-1 < 1$, a $f(-1) = -1 < f(1) = 1$).',
+        note: 'Na kolokwium zawsze wypisuj przedziały monotoniczności oddzielone przecinkiem, a nie znakiem sumy $\\cup$ (chyba że sprawdzisz ciągłość i wartości na końcach).'
+      },
+      {
+        id: 't7',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Warunek konieczny vs wystarczający istnienia ekstremum lokalnego. Dlaczego $f(x)=x^3$ nie ma ekstremum w $0$?',
+        back: '<strong>Warunek konieczny (Tw. 9):</strong> Ekstremum może być tylko w punkcie krytycznym ($f\'(a)=0$ lub $f\'(a)$ nie istnieje).<br/><strong>Warunek wystarczający (Tw. 10):</strong> $f$ ciągła w $a$ i $f\'$ <strong>zmienia znak</strong> przy przejściu przez $a$.<br/>Dla $f(x)=x^3$: $f\'(x)=3x^2 \\ge 0$ nie zmienia znaku w $0$, więc ekstremum nie ma.',
+        note: 'Pamiętaj też, że punkt nie należący do dziedziny funkcji NIE MOŻE być punktem krytycznym ani ekstremum!'
+      },
+      {
+        id: 't8',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Twierdzenie 18 (kryterium wyższych pochodnych dla ekstremum): Co gdy $f\'(a) = f\'\'(a) = \\dots = f^{(n-1)}(a) = 0$ oraz $f^{(n)}(a) \\neq 0$?',
+        back: '1. Gdy $n$ jest <strong>parzyste</strong> i $f^{(n)}(a) > 0 \\Rightarrow$ <strong>minimum lokalne</strong> w $a$.<br/>2. Gdy $n$ jest <strong>parzyste</strong> i $f^{(n)}(a) < 0 \\Rightarrow$ <strong>maksimum lokalne</strong> w $a$.<br/>3. Gdy $n$ jest <strong>nieparzyste</strong> $\\Rightarrow$ <strong>brak ekstremum</strong> lokalnego w $a$.',
+        note: 'Bezpośrednie zastosowanie wzoru Taylora — pojawia się w zadaniach typu „Uzupełnij luki” na kolokwium!'
+      },
+      {
+        id: 't9',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Wzór Maclaurina (Taylora dla $x_0 = 0$) dla $e^x$, $\\sin x$, $\\cos x$ oraz $\\ln(1+x)$:',
+        back: '$$e^x = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\dots + \\frac{x^n}{n!} + \\frac{e^{\\theta x}x^{n+1}}{(n+1)!}$$ $$\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\dots, \\qquad \\cos x = 1 - \\frac{x^2}{2!} + \\frac{x^4}{4!} - \\dots$$ $$\\ln(1+x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\frac{x^4}{4} + \\dots$$',
+        note: 'Liczba $\\theta \\in (0, 1)$ służy do zapisu reszty Lagrange\'a i szacowania błędu przybliżenia.'
+      },
+      {
+        id: 't10',
+        cat: 'twierdzenia',
+        catLabel: 'Twierdzenia i Pułapki',
+        front: 'Pułapka z różniczką w całce: Czym różnią się wyniki całek:<br/>$$\\int 2xy\\,dx, \\qquad \\int 2xy\\,dy, \\qquad \\int 2xy\\,dt$$',
+        back: 'Zmienna po literze $d$ wskazuje zmienną całkowania (reszta to stałe!):<br/>$$\\int 2xy\\,dx = x^2y + C$$ $$\\int 2xy\\,dy = xy^2 + C$$ $$\\int 2xy\\,dt = 2xyt + C$$',
+        note: 'Slajd 5/54 z wykładu: „Trzeba pamiętać o $C$ i $dx$!”'
+      },
+
+      // --- KATEGORIA 4: STRATEGIE I PODSTAWIENIA ---
+      {
+        id: 's1',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Reguła LIATE — jak dobrać $u$ oraz $v\'$ we wzorze na całkowanie przez części $\\int u v\'\\,dx = uv - \\int u\'v\\,dx$?',
+        back: 'Jako $u$ (funkcję, którą różniczkujemy) wybieramy funkcję stojącą wyżej na liście <strong>LIATE</strong>:<br/><strong>L</strong> – Logarytmiczne ($\\ln x$)<br/><strong>I</strong> – Inverse / cyklometryczne ($\\arctan x, \\arcsin x$)<br/><strong>A</strong> – Algebraiczne ($x^n$)<br/><strong>T</strong> – Trygonometryczne ($\\sin x, \\cos x$)<br/><strong>E</strong> – Eksponencjalne ($e^x, a^x$)',
+        note: 'Gdy całkujemy samo $\\ln x$ lub $\\arctan x$, przyjmujemy $u = \\ln x$ oraz $v\' = 1$ (czyli $v = x$).'
+      },
+      {
+        id: 's2',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Jakie są 4 rodzaje ułamków prostych i jak rozkładamy funkcję wymierną właściwą $\\frac{P_n(x)}{Q_m(x)}$ ($n < m$)?',
+        back: '1. $\\frac{A}{ax+b}$ (jednokrotny pierwiastek rzeczywisty)<br/>2. $\\frac{A}{(ax+b)^k}$ ($k$-krotny pierwiastek: ułamki o potęgach $1, 2, \\dots, k$)<br/>3. $\\frac{Ax+B}{ax^2+bx+c}$ (nierozkładalny trójmian $\\Delta < 0$)<br/>4. $\\frac{Ax+B}{(ax^2+bx+c)^k}$ ($k$-krotny czynnik kwadratowy z $\\Delta < 0$)',
+        note: 'Pułapka z Listy 8 zad. IV: Najpierw sprawdź, czy $x^2-4$ nie rozkłada się dalej na $(x-2)(x+2)$!'
+      },
+      {
+        id: 's3',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Jak całkujemy ułamek prosty III rodzaju $\\int \\frac{Ax+B}{ax^2+bx+c}\\,dx$, gdy $\\Delta < 0$?',
+        back: '1. Rozbijamy licznik tak, aby wydzielić <strong>pochodną mianownika</strong>: $Ax+B = \\alpha(2ax+b) + \\beta$ (daje to $\\alpha \\ln|ax^2+bx+c|$).<br/>2. W drugiej całce sprowadzamy mianownik do <strong>postaci kanonicznej</strong> $a[(x-p)^2 + q^2]$, co prowadzi do $\\arctan$.',
+        note: 'Zawsze zaczynaj od wydzielenia pochodnej mianownika w liczniku!'
+      },
+      {
+        id: 's4',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Uniwersalne Podstawienie Trygonometryczne (UPT) dla $\\int R(\\sin x, \\cos x)\\,dx$ — wypisz wszystkie 4 wzory:',
+        back: '$$t = \\tan\\frac{x}{2}$$ $$\\sin x = \\frac{2t}{1+t^2}, \\qquad \\cos x = \\frac{1-t^2}{1+t^2}, \\qquad dx = \\frac{2\\,dt}{1+t^2}$$',
+        note: 'UPT działa zawsze, ale daje duże potęgi. Najpierw sprawdź szybsze podstawienia!'
+      },
+      {
+        id: 's5',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Kiedy zamiast UPT stosujemy szybsze podstawienia trygonometryczne: $t = \\sin x$, $t = \\cos x$ oraz $t = \\tan x$?',
+        back: '• $\\int R(\\sin x, \\cos^2 x)\\cos x\\,dx \\Rightarrow t = \\sin x$ ($\\cos^2 x = 1-t^2$)<br/>• $\\int R(\\sin^2 x, \\cos x)\\sin x\\,dx \\Rightarrow t = \\cos x$ ($\\sin^2 x = 1-t^2$)<br/>• $\\int R(\\sin^2 x, \\cos^2 x, \\sin x\\cos x)\\,dx$ lub $\\int R(\\tan x, \\cot x)\\,dx \\Rightarrow t = \\tan x$ ($dx = \\frac{dt}{1+t^2}, \\sin^2 x = \\frac{t^2}{1+t^2}, \\cos^2 x = \\frac{1}{1+t^2}$)',
+        note: 'Reguła parzystości: gdy funkcja podcałkowa jest nieparzysta względem $\\cos x$, podstawiamy $t = \\sin x$.'
+      },
+      {
+        id: 's6',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Jakie podstawienie stosujemy w całkach niewymiernych typu:<br/>a) $\\int R(x, \\sqrt[n_1]{x}, \\dots, \\sqrt[n_k]{x})\\,dx$<br/>b) $\\int R\\left(x, \\sqrt[n]{\\frac{ax+b}{cx+d}}\\right)\\,dx$',
+        back: 'a) $t = \\sqrt[n]{x}$, gdzie $n = \\operatorname{NWW}(n_1, n_2, \\dots, n_k)$, więc $x = t^n$, $dx = n t^{n-1}\\,dt$.<br/>b) $t = \\sqrt[n]{\\frac{ax+b}{cx+d}}$, podnosimy do potęgi $n$, wyliczamy $x(t)$ oraz $dx = x\'(t)\\,dt$.',
+        note: 'W obu przypadkach całka sprowadza się do zwykłej funkcji wymiernej zmiennej $t$.'
+      },
+      {
+        id: 's7',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Wymień 3 podstawienia Eulera dla całek $\\int R(x, \\sqrt{ax^2+bx+c})\\,dx$:',
+        back: '1. Gdy $a > 0$: $\\sqrt{ax^2+bx+c} = t \\pm x\\sqrt{a}$<br/>2. Gdy $c > 0$: $\\sqrt{ax^2+bx+c} = tx \\pm \\sqrt{c}$<br/>3. Gdy $\\Delta > 0$: $\\sqrt{ax^2+bx+c} = t(x - x_1)$, gdzie $x_1$ jest pierwiastkiem trójmianu.',
+        note: 'Ważny wynik z Przykładu 17 (I podst. Eulera): $\\int \\frac{dx}{\\sqrt{x^2+K}} = \\ln|x + \\sqrt{x^2+K}| + C$.'
+      },
+      {
+        id: 's8',
+        cat: 'strategie',
+        catLabel: 'Strategie i Podstawienia',
+        front: 'Metoda współczynników nieoznaczonych dla $\\int \\frac{P_n(x)}{\\sqrt{ax^2+bx+c}}\\,dx$ — jak wygląda wzór wyjściowy i algorytm?',
+        back: '$$\\int \\frac{P_n(x)}{\\sqrt{ax^2+bx+c}}\\,dx = Q_{n-1}(x)\\sqrt{ax^2+bx+c} + \\lambda \\int \\frac{dx}{\\sqrt{ax^2+bx+c}}$$<br/>Algorytm: różniczkujemy równanie stronami, mnożymy przez $\\sqrt{ax^2+bx+c}$ i porównujemy współczynniki wielomianów.',
+        note: 'Oszczędza mnóstwo czasu w porównaniu z podstawieniami Eulera, gdy w liczniku jest wielomian stopnia $n \\ge 1$!'
+      }
+    ];
+
+    // ===========================================================
+    // 2. BAZA ZADAŃ (30 zadań: Poziom 1 -> Poziom 4)
+    // ===========================================================
+    const TASKS_DATA = [
+      // --- POZIOM 1: BANALNE NA SAM START (8 zadań) ---
+      {
+        id: 't_b1',
+        topic: 'pochodne',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 6, zad. III.1',
+        question: 'Oblicz pochodną funkcji: $$y = 3\\sqrt[3]{x} - x^3 + \\frac{2}{3}\\sqrt[4]{x^3}$$',
+        hint: 'Zapisz wszystkie pierwiastki w postaci potęg ułamkowych $x^s$ (np. $\\sqrt[3]{x} = x^{1/3}$, $\\sqrt[4]{x^3} = x^{3/4}$), a następnie użyj wzoru $(x^s)\' = s x^{s-1}$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Zamieniamy pierwiastki na potęgi o wykładniku wymiernym:</p>
+          $$y = 3x^{\\frac{1}{3}} - x^3 + \\frac{2}{3}x^{\\frac{3}{4}}$$
+          <p><strong>Krok 2:</strong> Różniczkujemy wyraz po wyrazie korzystając z $(x^s)' = s x^{s-1}$:</p>
+          $$y' = 3 \\cdot \\frac{1}{3}x^{\\frac{1}{3}-1} - 3x^2 + \\frac{2}{3} \\cdot \\frac{3}{4}x^{\\frac{3}{4}-1} = x^{-\\frac{2}{3}} - 3x^2 + \\frac{1}{2}x^{-\\frac{1}{4}}$$
+          <p><strong>Krok 3 (opcjonalny zapis z pierwiastkami):</strong></p>
+          $$y' = \\frac{1}{\\sqrt[3]{x^2}} - 3x^2 + \\frac{1}{2\\sqrt[4]{x}}$$
+        `
+      },
+      {
+        id: 't_b2',
+        topic: 'pochodne',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 6, zad. III.2',
+        question: 'Oblicz pochodną funkcji: $$y = 3^x \\tan x$$',
+        hint: 'Zastosuj wzór na pochodną iloczynu $(f \\cdot g)\' = f\'g + fg\'$, pamiętając że $(3^x)\' = 3^x \\ln 3$ oraz $(\\tan x)\' = \\frac{1}{\\cos^2 x}$.',
+        solution: `
+          <p>Stosujemy regułę pochodnej iloczynu dla $f(x) = 3^x$ oraz $g(x) = \\tan x$:</p>
+          $$y' = (3^x)' \\cdot \\tan x + 3^x \\cdot (\\tan x)'$$
+          $$y' = 3^x \\ln 3 \\cdot \\tan x + 3^x \\cdot \\frac{1}{\\cos^2 x} = 3^x \\left(\\ln 3 \\cdot \\tan x + \\frac{1}{\\cos^2 x}\\right)$$
+        `
+      },
+      {
+        id: 't_b3',
+        topic: 'pochodne',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 6, zad. III.4',
+        question: 'Oblicz pochodną funkcji: $$y = \\frac{x}{1 - \\sin x}$$',
+        hint: 'Zastosuj wzór na pochodną ilorazu $\\left(\\frac{f}{g}\\right)\' = \\frac{f\'g - fg\'}{g^2}$.',
+        solution: `
+          <p>Korzystamy ze wzoru na pochodną ilorazu:</p>
+          $$y' = \\frac{(x)'(1 - \\sin x) - x(1 - \\sin x)'}{(1 - \\sin x)^2} = \\frac{1 \\cdot (1 - \\sin x) - x \\cdot (-\\cos x)}{(1 - \\sin x)^2}$$
+          $$y' = \\frac{1 - \\sin x + x\\cos x}{(1 - \\sin x)^2}$$
+        `
+      },
+      {
+        id: 't_b4',
+        topic: 'calki',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 8, zad. I.1',
+        question: 'Oblicz całkę nieoznaczoną: $$\\int (3^x + 2\\sin x)\\,dx$$',
+        hint: 'Rozbij całkę na sumę dwóch całek i skorzystaj bezpośrednio ze wzorów tablicowych na $\\int a^x\\,dx$ oraz $\\int \\sin x\\,dx$.',
+        solution: `
+          <p>Korzystamy z liniowości całki (stałą wyciągamy przed znak całki):</p>
+          $$\\int (3^x + 2\\sin x)\\,dx = \\int 3^x\\,dx + 2\\int \\sin x\\,dx = \\frac{3^x}{\\ln 3} - 2\\cos x + C$$
+        `
+      },
+      {
+        id: 't_b5',
+        topic: 'calki',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 8, zad. I.3',
+        question: 'Oblicz całkę nieoznaczoną: $$\\int x^3 \\sqrt[4]{x}\\,dx$$',
+        hint: 'Połącz iloczyn w jedną potęgę $x^s$, dodając wykładniki: $3 + \\frac{1}{4}$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Sprowadzamy wyrażenie do pojedynczej potęgi:</p>
+          $$x^3 \\sqrt[4]{x} = x^3 \\cdot x^{\\frac{1}{4}} = x^{3 + \\frac{1}{4}} = x^{\\frac{13}{4}}$$
+          <p><strong>Krok 2:</strong> Całkujemy ze wzoru $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$:</p>
+          $$\\int x^{\\frac{13}{4}}\\,dx = \\frac{x^{\\frac{13}{4}+1}}{\\frac{13}{4}+1} + C = \\frac{x^{\\frac{17}{4}}}{\\frac{17}{4}} + C = \\frac{4}{17}x^4\\sqrt[4]{x} + C$$
+        `
+      },
+      {
+        id: 't_b6',
+        topic: 'calki',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 8, zad. I.4',
+        question: 'Oblicz całkę nieoznaczoną: $$\\int \\frac{(x-1)^2}{2x}\\,dx$$',
+        hint: 'Podnieś licznik do kwadratu ze wzoru skróconego mnożenia, wyciągnij $\\frac{1}{2}$ przed całkę i rozbij na trzy osobne ułamki.',
+        solution: `
+          <p><strong>Krok 1:</strong> Rozpisujemy kwadrat różnicy i dzielimy wyraz po wyrazie przez $x$:</p>
+          $$\\int \\frac{x^2 - 2x + 1}{2x}\\,dx = \\frac{1}{2} \\int \\left(\\frac{x^2}{x} - \\frac{2x}{x} + \\frac{1}{x}\\right)dx = \\frac{1}{2} \\int \\left(x - 2 + \\frac{1}{x}\\right)dx$$
+          <p><strong>Krok 2:</strong> Całkujemy każdy składnik (pamiętając o $|x|$ w logarytmie!):</p>
+          $$= \\frac{1}{2}\\left(\\frac{x^2}{2} - 2x + \\ln|x|\\right) + C = \\frac{1}{4}x^2 - x + \\frac{1}{2}\\ln|x| + C$$
+        `
+      },
+      {
+        id: 't_b7',
+        topic: 'calki',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 8, zad. I.6',
+        question: 'Oblicz całkę nieoznaczoną: $$\\int \\cot^2 x\\,dx$$',
+        hint: 'Zapisz $\\cot^2 x = \\frac{\\cos^2 x}{\\sin^2 x}$ i użyj jedynki trygonometrycznej $\\cos^2 x = 1 - \\sin^2 x$.',
+        solution: `
+          <p>Przekształcamy funkcję podcałkową za pomocą jedynki trygonometrycznej:</p>
+          $$\\int \\cot^2 x\\,dx = \\int \\frac{\\cos^2 x}{\\sin^2 x}\\,dx = \\int \\frac{1 - \\sin^2 x}{\\sin^2 x}\\,dx = \\int \\left(\\frac{1}{\\sin^2 x} - 1\\right)dx$$
+          <p>Korzystamy ze wzoru tablicowego $\\int \\frac{dx}{\\sin^2 x} = -\\cot x + C$:</p>
+          $$= -\\cot x - x + C$$
+        `
+      },
+      {
+        id: 't_b8',
+        topic: 'calki',
+        level: 1,
+        levelName: 'Poziom 1: Banalne na start',
+        source: 'Lista 8, zad. I.9 & I.12',
+        question: 'Oblicz dwie klasyczne całki logarytmiczne: $$\\text{a) } \\int \\frac{1}{x-3}\\,dx \\qquad \\text{b) } \\int \\cot x\\,dx$$',
+        hint: 'W obu przykładach zauważ, że w liczniku stoi pochodna mianownika: $\\int \\frac{f\'(x)}{f(x)}\\,dx = \\ln|f(x)| + C$.',
+        solution: `
+          <p><strong>a)</strong> Ponieważ $(x-3)' = 1$, stosujemy wzór $\\int \\frac{f'(x)}{f(x)}\\,dx = \\ln|f(x)| + C$:</p>
+          $$\\int \\frac{1}{x-3}\\,dx = \\ln|x-3| + C$$
+          <p><strong>b)</strong> Zapisujemy $\\cot x = \\frac{\\cos x}{\\sin x}$. Pochodna mianownika to $(\\sin x)' = \\cos x$, czyli dokładnie licznik:</p>
+          $$\\int \\cot x\\,dx = \\int \\frac{\\cos x}{\\sin x}\\,dx = \\ln|\\sin x| + C$$
+        `
+      },
+
+      // --- POZIOM 2: PODSTAWOWE TECHNIKI (8 zadań) ---
+      {
+        id: 't_p1',
+        topic: 'pochodne',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 6, zad. III.7 & III.8',
+        question: 'Oblicz pochodne funkcji złożonych: $$\\text{a) } y = e^{\\arctan x} \\qquad \\text{b) } y = \\arccos(\\ln x)$$',
+        hint: 'Zastosuj regułę łańcuchową $(g[f(x)])\' = g\'[f(x)] \\cdot f\'(x)$, najpierw różniczkując funkcję zewnętrzną.',
+        solution: `
+          <p><strong>a)</strong> Zewnętrzna: $e^u$, wewnętrzna: $u = \\arctan x$:</p>
+          $$y' = e^{\\arctan x} \\cdot (\\arctan x)' = e^{\\arctan x} \\cdot \\frac{1}{1+x^2}$$
+          <p><strong>b)</strong> Zewnętrzna: $\\arccos u$, wewnętrzna: $u = \\ln x$:</p>
+          $$y' = -\\frac{1}{\\sqrt{1 - (\\ln x)^2}} \\cdot (\\ln x)' = -\\frac{1}{x\\sqrt{1 - \\ln^2 x}}$$
+        `
+      },
+      {
+        id: 't_p2',
+        topic: 'pochodne',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 6, zad. III.11',
+        question: 'Oblicz pochodną wielokrotnie złożonej funkcji: $$y = \\tan^4 \\sqrt{x}$$',
+        hint: 'Zwróć uwagę na kolejność warstw od zewnątrz: najpierw czwarta potęga $(\\dots)^4$, potem $\\tan(\\dots)$, a na końcu $\\sqrt{x}$.',
+        solution: `
+          <p>Rozwijamy łańcuch pochodnych od najbardziej zewnętrznej warstwy:</p>
+          $$y' = 4\\tan^3\\sqrt{x} \\cdot (\\tan\\sqrt{x})' = 4\\tan^3\\sqrt{x} \\cdot \\frac{1}{\\cos^2\\sqrt{x}} \\cdot (\\sqrt{x})'$$
+          $$y' = 4\\tan^3\\sqrt{x} \\cdot \\frac{1}{\\cos^2\\sqrt{x}} \\cdot \\frac{1}{2\\sqrt{x}} = \\frac{2\\tan^3\\sqrt{x}}{\\sqrt{x}\\cos^2\\sqrt{x}}$$
+        `
+      },
+      {
+        id: 't_p3',
+        topic: 'pochodne',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 7, zad. I.1',
+        question: 'Znajdź równania stycznej i normalnej do krzywej $$y = \\sqrt{x^2 + 5}$$ w punkcie $P(2, 3)$.',
+        hint: 'Oblicz $f\'(x)$, wstaw $x_0 = 2$, aby uzyskać współczynnik kierunkowy stycznej $a = f\'(2)$, a następnie użyj wzorów na styczną i normalną.',
+        solution: `
+          <p><strong>Krok 1:</strong> Obliczamy pochodną funkcji złożonej $f(x) = \\sqrt{x^2+5}$:</p>
+          $$f'(x) = \\frac{1}{2\\sqrt{x^2+5}} \\cdot 2x = \\frac{x}{\\sqrt{x^2+5}}$$
+          <p><strong>Krok 2:</strong> Obliczamy nachylenie stycznej w $x_0 = 2$ (wiemy, że $f(2) = \\sqrt{9} = 3$):</p>
+          $$f'(2) = \\frac{2}{\\sqrt{4+5}} = \\frac{2}{3}$$
+          <p><strong>Krok 3:</strong> Zapisujemy równanie stycznej $y - 3 = \\frac{2}{3}(x - 2)$:</p>
+          $$y = \\frac{2}{3}x + \\frac{5}{3}$$
+          <p><strong>Krok 4:</strong> Zapisujemy równanie normalnej $y - 3 = -\\frac{3}{2}(x - 2)$:</p>
+          $$y = -\\frac{3}{2}x + 6$$
+        `
+      },
+      {
+        id: 't_p4',
+        topic: 'calki',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 8, zad. II.1 & II.5',
+        question: 'Scałkuj przez podstawienie: $$\\text{a) } \\int (2-5x)^{11}\\,dx \\qquad \\text{b) } \\int \\frac{x}{5+x^2}\\,dx$$',
+        hint: 'W (a) podstaw $t = 2-5x$. W (b) podstaw $t = 5+x^2$ (lub użyj wzoru logarytmicznego z czynnikiem $\\frac{1}{2}$).',
+        solution: `
+          <p><strong>a)</strong> Podstawiamy $t = 2-5x \\Rightarrow dt = -5\\,dx \\Rightarrow dx = -\\frac{1}{5}dt$:</p>
+          $$\\int (2-5x)^{11}\\,dx = -\\frac{1}{5}\\int t^{11}\\,dt = -\\frac{1}{5} \\cdot \\frac{t^{12}}{12} + C = -\\frac{(2-5x)^{12}}{60} + C$$
+          <p><strong>b)</strong> Podstawiamy $t = 5+x^2 \\Rightarrow dt = 2x\\,dx \\Rightarrow x\\,dx = \\frac{1}{2}dt$:</p>
+          $$\\int \\frac{x}{5+x^2}\\,dx = \\frac{1}{2}\\int \\frac{dt}{t} = \\frac{1}{2}\\ln|t| + C = \\frac{1}{2}\\ln(5+x^2) + C$$
+          <p><em>(Moduł można opuścić, ponieważ $5+x^2 > 0$ dla każdego $x \\in \\mathbb{R}$.)</em></p>
+        `
+      },
+      {
+        id: 't_p5',
+        topic: 'calki',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 8, zad. II.13',
+        question: 'Scałkuj przez podstawienie: $$\\int \\frac{\\ln^3 x}{x}\\,dx$$',
+        hint: 'Zauważ, że obok $\\ln^3 x$ stoi czynnik $\\frac{1}{x}\\,dx$, który jest dokładnie różniczką z $\\ln x$.',
+        solution: `
+          <p>Stosujemy podstawienie $t = \\ln x \\Rightarrow dt = \\frac{1}{x}\\,dx$:</p>
+          $$\\int \\frac{\\ln^3 x}{x}\\,dx = \\int t^3\\,dt = \\frac{t^4}{4} + C = \\frac{\\ln^4 x}{4} + C$$
+        `
+      },
+      {
+        id: 't_p6',
+        topic: 'calki',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 8, zad. III.1',
+        question: 'Scałkuj przez części: $$\\int x e^{3x}\\,dx$$',
+        hint: 'Zgodnie z regułą LIATE przyjmij $u = x$ (wielomian uprości się po zróżniczkowaniu) oraz $v\' = e^{3x}$.',
+        solution: `
+          <p>Dobieramy funkcje do wzoru $\\int u v'\\,dx = uv - \\int u'v\\,dx$:</p>
+          $$\\begin{cases} u = x & v' = e^{3x} \\\\ u' = 1 & v = \\frac{1}{3}e^{3x} \\end{cases}$$
+          <p>Podstawiamy do wzoru:</p>
+          $$\\int x e^{3x}\\,dx = \\frac{1}{3}x e^{3x} - \\int 1 \\cdot \\frac{1}{3}e^{3x}\\,dx = \\frac{1}{3}x e^{3x} - \\frac{1}{9}e^{3x} + C$$
+        `
+      },
+      {
+        id: 't_p7',
+        topic: 'calki',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 8, zad. III.11',
+        question: 'Scałkuj przez części: $$\\int x \\ln x\\,dx$$',
+        hint: 'Zgodnie z regułą LIATE logarytm stoi przed wielomianem, więc $u = \\ln x$, a $v\' = x$ (odwrotny wybór wymagałby znajomości całki z $\\ln x$).',
+        solution: `
+          <p>Przyjmujemy $u = \\ln x$ (bo nie znamy od razu całki z $\\ln x$, ale znamy jej pochodną $\\frac{1}{x}$) oraz $v' = x$:</p>
+          $$\\begin{cases} u = \\ln x & v' = x \\\\ u' = \\frac{1}{x} & v = \\frac{x^2}{2} \\end{cases}$$
+          $$\\int x \\ln x\\,dx = \\frac{x^2}{2}\\ln x - \\int \\frac{1}{x} \\cdot \\frac{x^2}{2}\\,dx = \\frac{x^2}{2}\\ln x - \\frac{1}{2}\\int x\\,dx = \\frac{x^2}{2}\\ln x - \\frac{x^2}{4} + C$$
+        `
+      },
+      {
+        id: 't_p8',
+        topic: 'calki',
+        level: 2,
+        levelName: 'Poziom 2: Podstawowe techniki',
+        source: 'Lista 8, zad. III.16',
+        question: 'Scałkuj przez części: $$\\int \\arctan x\\,dx$$',
+        hint: 'Zastosuj klasyczny trik z jedynką: zapisz funkcję podcałkową jako $1 \\cdot \\arctan x$, przyjmując $u = \\arctan x$ oraz $v\' = 1$.',
+        solution: `
+          <p>Stosujemy całkowanie przez części z „ukrytą jedynką”:</p>
+          $$\\begin{cases} u = \\arctan x & v' = 1 \\\\ u' = \\frac{1}{1+x^2} & v = x \\end{cases}$$
+          $$\\int \\arctan x\\,dx = x\\arctan x - \\int \\frac{x}{1+x^2}\\,dx$$
+          <p>W drugiej całce licznik jest połową pochodnej mianownika $(1+x^2)' = 2x$:</p>
+          $$= x\\arctan x - \\frac{1}{2}\\ln(1+x^2) + C$$
+        `
+      },
+
+      // --- POZIOM 3: POZIOM KOLOKWIUM (8 zadań) ---
+      {
+        id: 't_k1',
+        topic: 'pochodne',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 06, Przykład 3',
+        question: 'Oblicz pochodną logarytmiczną funkcji: $$y = x^{\\sin x} \\quad (x > 0)$$',
+        hint: 'Przepisz funkcję przy użyciu tożsamości $u = e^{\\ln u}$, czyli $y = e^{\\sin x \\cdot \\ln x}$, a następnie zastosuj regułę łańcuchową i pochodną iloczynu.',
+        solution: `
+          <p><strong>Krok 1:</strong> Korzystamy ze wzoru $x^{\\sin x} = e^{\\ln(x^{\\sin x})} = e^{\\sin x \\cdot \\ln x}$.</p>
+          <p><strong>Krok 2:</strong> Różniczkujemy jako funkcję złożoną $e^{g(x)}$:</p>
+          $$y' = e^{\\sin x \\cdot \\ln x} \\cdot (\\sin x \\cdot \\ln x)'$$
+          <p><strong>Krok 3:</strong> Stosujemy pochodną iloczynu w wykładniku i wracamy do zapisu $x^{\\sin x}$:</p>
+          $$y' = x^{\\sin x} \\left(\\cos x \\cdot \\ln x + \\sin x \\cdot \\frac{1}{x}\\right)$$
+        `
+      },
+      {
+        id: 't_k2',
+        topic: 'pochodne',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 06, Przykład 5',
+        question: 'Oblicz przybliżoną wartość wyrażenia $$\\frac{2{,}01}{1 + (2{,}01)^2}$$ korzystając z różniczki funkcji.',
+        hint: 'Zdefiniuj $f(x) = \\frac{x}{1+x^2}$, przyjmij $x_0 = 2$ oraz $\\Delta x = 0{,}01$, a następnie oblicz $f(x_0) + f\'(x_0)\\Delta x$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Wybieramy $f(x) = \\frac{x}{1+x^2}$, punkt bazowy $x_0 = 2$ oraz przyrost $\\Delta x = 0{,}01$.</p>
+          <p><strong>Krok 2:</strong> Obliczamy wartość w $x_0 = 2$: $f(2) = \\frac{2}{1+4} = \\frac{2}{5} = 0{,}4$.</p>
+          <p><strong>Krok 3:</strong> Obliczamy pochodną:</p>
+          $$f'(x) = \\frac{1 \\cdot (1+x^2) - x \\cdot 2x}{(1+x^2)^2} = \\frac{1-x^2}{(1+x^2)^2} \\implies f'(2) = \\frac{1-4}{25} = -\\frac{3}{25} = -0{,}12$$
+          <p><strong>Krok 4:</strong> Obliczamy różniczkę $df|_2 = f'(2)\\Delta x = -0{,}12 \\cdot 0{,}01 = -0{,}0012$ i sumujemy:</p>
+          $$\\frac{2{,}01}{1 + (2{,}01)^2} \\approx 0{,}4 - 0{,}0012 = 0{,}3988$$
+        `
+      },
+      {
+        id: 't_k3',
+        topic: 'pochodne',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 06, Przykład 9 i 12',
+        question: 'Zbadaj monotoniczność i wyznacz ekstrema lokalne funkcji: $$f(x) = 3 + x e^{\\frac{1}{x}}$$',
+        hint: 'Pamiętaj o dziedzinie $D_f = \\mathbb{R} \\setminus \\{0\\}$. Po obliczeniu $f\'(x)$ wyłącz $e^{1/x}$ przed nawias i sprowadź resztę do wspólnego mianownika.',
+        solution: `
+          <p><strong>Krok 1 (Dziedzina):</strong> $D_f = \\mathbb{R} \\setminus \\{0\\}$.</p>
+          <p><strong>Krok 2 (Pochodna):</strong></p>
+          $$f'(x) = 1 \\cdot e^{\\frac{1}{x}} + x \\cdot e^{\\frac{1}{x}} \\cdot \\left(-\\frac{1}{x^2}\\right) = e^{\\frac{1}{x}}\\left(1 - \\frac{1}{x}\\right) = e^{\\frac{1}{x}} \\cdot \\frac{x-1}{x}$$
+          <p><strong>Krok 3 (Znak pochodnej):</strong> Ponieważ $e^{1/x} > 0$ dla każdego $x \\neq 0$, znak $f'(x)$ jest taki sam jak znak iloczynu $x(x-1)$:</p>
+          <ul>
+            <li>$f'(x) > 0$ dla $x \\in (-\\infty, 0) \\cup (1, +\\infty)$ $\\implies f$ jest rosnąca na $(-\\infty, 0)$ oraz $(1, +\\infty)$.</li>
+            <li>$f'(x) < 0$ dla $x \\in (0, 1)$ $\\implies f$ jest malejąca na $(0, 1)$.</li>
+          </ul>
+          <p><strong>Krok 4 (Ekstrema):</strong> W $x = 1$ pochodna zmienia znak z $-$ na $+$, więc $f_{\\min}(1) = 3 + 1\\cdot e^1 = 3 + e$. Uwaga: $x=0$ nie należy do dziedziny, więc nie ma tam ekstremum!</p>
+        `
+      },
+      {
+        id: 't_k4',
+        topic: 'pochodne',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 06, Przykład 10 i 11',
+        question: 'Zbadaj monotoniczność i wyznacz ekstrema lokalne wielomianu: $$f(x) = 20x^3 - 3x^5 + 1$$',
+        hint: 'Rozłóż pochodną $f\'(x) = 60x^2 - 15x^4$ na czynniki. Uważaj na podwójny pierwiastek $x=0$ (pochodna nie zmienia tam znaku!).',
+        solution: `
+          <p><strong>Krok 1:</strong> $D_f = \\mathbb{R}$. Obliczamy pochodną i rozkładamy ją na czynniki:</p>
+          $$f'(x) = 60x^2 - 15x^4 = 15x^2(4 - x^2) = 15x^2(2 - x)(2 + x)$$
+          <p><strong>Krok 2:</strong> Miejsca zerowe pochodnej to $x \\in \\{-2, 0, 2\\}$. Ponieważ $15x^2 \\ge 0$, w punkcie $x=0$ pochodna <strong>nie zmienia znaku</strong>:</p>
+          <ul>
+            <li>$(-\\infty, -2)$: $f'(x) < 0$ ($f$ malejąca)</li>
+            <li>$(-2, 0)$ oraz $(0, 2)$: $f'(x) > 0$ (z ciągłości $f$ jest rosnąca na całym $(-2, 2)$)</li>
+            <li>$(2, +\\infty)$: $f'(x) < 0$ ($f$ malejąca)</li>
+          </ul>
+          <p><strong>Krok 3 (Ekstrema):</strong></p>
+          $$f_{\\min}(-2) = 20(-8) - 3(-32) + 1 = -63$$
+          $$f_{\\max}(2) = 20(8) - 3(32) + 1 = 65$$
+          <p>W punkcie $x=0$ nie ma ekstremum lokalnego!</p>
+        `
+      },
+      {
+        id: 't_k5',
+        topic: 'calki',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 07, Przykład 7 (Całka powracająca)',
+        question: 'Oblicz całkę powracającą: $$I = \\int e^{2x} \\cos x\\,dx$$',
+        hint: 'Scałkuj dwa razy przez części (konsekwentnie przyjmując $u = e^{2x}$), a otrzymasz równanie z wyjściową całką $I$ po obu stronach.',
+        solution: `
+          <p><strong>Krok 1 (Pierwsze całkowanie przez części):</strong> $u = e^{2x}, v' = \\cos x \\implies u' = 2e^{2x}, v = \\sin x$:</p>
+          $$I = e^{2x}\\sin x - 2\\int e^{2x}\\sin x\\,dx$$
+          <p><strong>Krok 2 (Drugie całkowanie przez części):</strong> $u = e^{2x}, v' = \\sin x \\implies u' = 2e^{2x}, v = -\\cos x$:</p>
+          $$I = e^{2x}\\sin x - 2\\left[-e^{2x}\\cos x + 2\\int e^{2x}\\cos x\\,dx\\right]$$
+          $$I = e^{2x}\\sin x + 2e^{2x}\\cos x - 4I$$
+          <p><strong>Krok 3:</strong> Przenosimy $-4I$ na lewą stronę i dzielimy przez $5$ (dopisując stałą $C$):</p>
+          $$5I = e^{2x}(\\sin x + 2\\cos x) + C_1 \\implies I = \\frac{1}{5}e^{2x}(\\sin x + 2\\cos x) + C$$
+        `
+      },
+      {
+        id: 't_k6',
+        topic: 'calki',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 07, Przykład 10 (Ułamki proste)',
+        question: 'Oblicz całkę funkcji wymiernej: $$\\int \\frac{x-3}{x^3-x}\\,dx$$',
+        hint: 'Rozłóż mianownik $x^3 - x = x(x-1)(x+1)$, zapisz rozkład na 3 ułamki proste pierwszego rodzaju $\\frac{A}{x} + \\frac{B}{x-1} + \\frac{C}{x+1}$ i wyznacz stałe.',
+        solution: `
+          <p><strong>Krok 1:</strong> Mianownik rozkłada się na trzy czynniki liniowe: $x^3 - x = x(x-1)(x+1)$.</p>
+          <p><strong>Krok 2 (Rozkład na ułamki proste):</strong></p>
+          $$\\frac{x-3}{x(x-1)(x+1)} = \\frac{A}{x} + \\frac{B}{x-1} + \\frac{C}{x+1}$$
+          <p>Mnożymy przez mianownik: $x - 3 = A(x-1)(x+1) + Bx(x+1) + Cx(x-1)$.</p>
+          <ul>
+            <li>Dla $x = 0$: $-3 = -A \\implies A = 3$</li>
+            <li>Dla $x = 1$: $-2 = 2B \\implies B = -1$</li>
+            <li>Dla $x = -1$: $-4 = 2C \\implies C = -2$</li>
+          </ul>
+          <p><strong>Krok 3 (Całkowanie):</strong></p>
+          $$\\int \\left(\\frac{3}{x} - \\frac{1}{x-1} - \\frac{2}{x+1}\\right)dx = 3\\ln|x| - \\ln|x-1| - 2\\ln|x+1| + C_1$$
+        `
+      },
+      {
+        id: 't_k7',
+        topic: 'calki',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Wykład 07, slajd 22 (Ułamek prosty III rodzaju)',
+        question: 'Oblicz całkę z trójmianem o $\\Delta < 0$ w mianowniku: $$\\int \\frac{2x - 7}{4x^2 - 4x + 3}\\,dx$$',
+        hint: 'Pochodna mianownika to $8x - 4$. Zapisz licznik jako $\\frac{1}{4}(8x - 4) - 6$, rozbij na dwie całki, a w drugiej dopełnij mianownik do kwadratu $(2x-1)^2 + 2$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Wydzielamy pochodną mianownika $(4x^2-4x+3)' = 8x-4$ w liczniku:</p>
+          $$2x - 7 = \\frac{1}{4}(8x - 4) - 6$$
+          $$\\int \\frac{2x-7}{4x^2-4x+3}\\,dx = \\frac{1}{4}\\int \\frac{8x-4}{4x^2-4x+3}\\,dx - 6\\int \\frac{dx}{4x^2-4x+3}$$
+          <p><strong>Krok 2:</strong> Pierwsza całka daje $\\frac{1}{4}\\ln(4x^2-4x+3)$. W drugiej zapisujemy postać kanoniczną $4x^2-4x+3 = (2x-1)^2 + 2$ i podstawiamy $t = \\frac{2x-1}{\\sqrt{2}}$ ($dx = \\frac{\\sqrt{2}}{2}dt$):</p>
+          $$\\int \\frac{dx}{(2x-1)^2+2} = \\frac{1}{2}\\int \\frac{\\frac{\\sqrt{2}}{2}dt}{t^2+1} = \\frac{\\sqrt{2}}{4}\\arctan\\frac{2x-1}{\\sqrt{2}}$$
+          <p><strong>Krok 3 (Wynik końcowy):</strong></p>
+          $$= \\frac{1}{4}\\ln(4x^2-4x+3) - \\frac{3\\sqrt{2}}{2}\\arctan\\frac{2x-1}{\\sqrt{2}} + C$$
+        `
+      },
+      {
+        id: 't_k8',
+        topic: 'calki',
+        level: 3,
+        levelName: 'Poziom 3: Poziom Kolokwium',
+        source: 'Lista 8, zad. III.19',
+        question: 'Oblicz całkę łączącą podstawienie i całkowanie przez części: $$\\int e^{\\sqrt{x}}\\,dx$$',
+        hint: 'Najpierw pozbądź się pierwiastka podstawieniem $t = \\sqrt{x}$ (czyli $x = t^2, \\, dx = 2t\\,dt$), a otrzymaną całkę policz przez części.',
+        solution: `
+          <p><strong>Krok 1 (Podstawienie):</strong> $t = \\sqrt{x} \\implies x = t^2 \\implies dx = 2t\\,dt$:</p>
+          $$\\int e^{\\sqrt{x}}\\,dx = 2\\int t e^t\\,dt$$
+          <p><strong>Krok 2 (Przez części):</strong> $u = t, v' = e^t \\implies u' = 1, v = e^t$:</p>
+          $$2\\left(t e^t - \\int e^t\\,dt\\right) = 2(t e^t - e^t) + C$$
+          <p><strong>Krok 3 (Powrót do zmiennej $x$):</strong></p>
+          $$= 2e^{\\sqrt{x}}(\\sqrt{x} - 1) + C$$
+        `
+      },
+
+      // --- POZIOM 4: ZAAWANSOWANE / BOSS (6 zadań) ---
+      {
+        id: 't_z1',
+        topic: 'pochodne',
+        level: 4,
+        levelName: 'Poziom 4: Zaawansowane / Boss',
+        source: 'Lista 6, zad. III.26 ("Tasiemiec")',
+        question: 'Wyznacz $y\'$ w jednym kroku (bez upraszczania): $$y = \\frac{(\\cos^2 x)(3x - x^4)}{\\sqrt{2x+1}}$$',
+        hint: 'Główną operacją jest iloraz $\\frac{f}{g}$, gdzie w liczniku $f$ masz iloczyn dwóch funkcji złożonych $(\\cos^2 x)$ oraz $(3x-x^4)$, a w mianowniku $g = \\sqrt{2x+1}$.',
+        solution: `
+          <p>Stosujemy wzór na pochodną ilorazu $\\frac{f'g - fg'}{g^2}$, pamiętając o pochodnej iloczynu w $f'$ oraz regułach łańcuchowych:</p>
+          $$f'(x) = \\left[2\\cos x \\cdot (-\\sin x) \\cdot (3x - x^4) + \\cos^2 x \\cdot (3 - 4x^3)\\right]$$
+          $$g'(x) = \\frac{1}{2\\sqrt{2x+1}} \\cdot 2$$
+          <p>Zapisujemy kompletną pochodną:</p>
+          $$y' = \\frac{\\left[-2\\cos x\\sin x(3x - x^4) + \\cos^2 x(3 - 4x^3)\\right]\\sqrt{2x+1} - (\\cos^2 x)(3x - x^4) \\cdot \\frac{1}{2\\sqrt{2x+1}} \\cdot 2}{2x+1}$$
+        `
+      },
+      {
+        id: 't_z2',
+        topic: 'pochodne',
+        level: 4,
+        levelName: 'Poziom 4: Zaawansowane / Boss',
+        source: 'Wykład 06, slajd 65 (Wzór Taylora)',
+        question: 'Oblicz przybliżoną wartość $\\ln 1{,}05$ z dokładnością do $0{,}001$, korzystając ze wzoru Maclaurina dla funkcji $f(x) = \\ln(1+x)$.',
+        hint: 'Zapisz rozwinięcie Maclaurina $\\ln(1+x) = x - \\frac{x^2}{2} + R_3(x)$ dla $x = 0{,}05$ i oszacuj moduł trzeciej reszty Lagrange\'a $|R_3(0{,}05)| < 0{,}001$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Korzystamy ze wzoru Maclaurina dla $f(x) = \\ln(1+x)$ przy $x = 0{,}05$:</p>
+          $$\\ln(1+x) = x - \\frac{x^2}{2} + R_3(x), \\quad \\text{gdzie } R_3(x) = \\frac{x^3}{3(1+\\theta x)^3}, \\; \\theta \\in (0, 1)$$
+          <p><strong>Krok 2 (Szacowanie błędu dla $x = 0{,}05$):</strong> Ponieważ $\\theta > 0$, zachodzi $1 + 0{,}05\\theta > 1$, zatem:</p>
+          $$|R_3(0{,}05)| = \\frac{(0{,}05)^3}{3(1 + 0{,}05\\theta)^3} < \\frac{0{,}000125}{3} \\approx 0{,}000042 < 0{,}001$$
+          <p>Wystarczą więc tylko dwa pierwsze wyrazy rozwinięcia!</p>
+          <p><strong>Krok 3 (Obliczenie):</strong></p>
+          $$\\ln 1{,}05 \\approx 0{,}05 - \\frac{(0{,}05)^2}{2} = 0{,}05 - 0{,}00125 = 0{,}04875 \\approx 0{,}049$$
+        `
+      },
+      {
+        id: 't_z3',
+        topic: 'calki',
+        level: 4,
+        levelName: 'Poziom 4: Zaawansowane / Boss',
+        source: 'Wykład 07, Przykład 13a (UPT)',
+        question: 'Oblicz całkę trygonometryczną za pomocą Uniwersalnego Podstawienia Trygonometrycznego: $$\\int \\frac{dx}{\\sin x}$$',
+        hint: 'Zastosuj UPT: $t = \\tan\\frac{x}{2}$, gdzie $\\sin x = \\frac{2t}{1+t^2}$ oraz $dx = \\frac{2\\,dt}{1+t^2}$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Stosujemy Uniwersalne Podstawienie Trygonometryczne $t = \\tan\\frac{x}{2}$:</p>
+          $$\\sin x = \\frac{2t}{1+t^2}, \\qquad dx = \\frac{2\\,dt}{1+t^2}$$
+          <p><strong>Krok 2:</strong> Podstawiamy do całki i skracamy czynnik $\\frac{2}{1+t^2}$:</p>
+          $$\\int \\frac{dx}{\\sin x} = \\int \\frac{\\frac{2}{1+t^2}}{\\frac{2t}{1+t^2}}\\,dt = \\int \\frac{dt}{t} = \\ln|t| + C$$
+          <p><strong>Krok 3:</strong> Wracamy do zmiennej $x$:</p>
+          $$= \\ln\\left|\\tan\\frac{x}{2}\\right| + C$$
+        `
+      },
+      {
+        id: 't_z4',
+        topic: 'calki',
+        level: 4,
+        levelName: 'Poziom 4: Zaawansowane / Boss',
+        source: 'Wykład 07, Przykład 15 (Niewymierne)',
+        question: 'Oblicz całkę z pierwiastkami różnych stopni: $$\\int \\frac{\\sqrt{x} - \\sqrt[3]{x}}{x(\\sqrt[4]{x} + \\sqrt[6]{x})}\\,dx$$',
+        hint: 'Wyznacz $\\operatorname{NWW}(2, 3, 4, 6) = 12$ i zastosuj podstawienie $t = \\sqrt[12]{x}$, czyli $x = t^{12}, \\, dx = 12t^{11}\\,dt$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Wspólna wielokrotność stopni pierwiastków to $\\operatorname{NWW}(2,3,4,6) = 12$. Podstawiamy $t = \\sqrt[12]{x}$:</p>
+          $$x = t^{12}, \\quad dx = 12t^{11}\\,dt, \\quad \\sqrt{x}=t^6, \\quad \\sqrt[3]{x}=t^4, \\quad \\sqrt[4]{x}=t^3, \\quad \\sqrt[6]{x}=t^2$$
+          <p><strong>Krok 2:</strong> Wstawiamy do całki i upraszczamy wielomian:</p>
+          $$\\int \\frac{t^6 - t^4}{t^{12}(t^3 + t^2)} \\cdot 12t^{11}\\,dt = 12\\int \\frac{t^4(t^2-1)}{t^3(t+1)}\\,dt = 12\\int t(t-1)\\,dt$$
+          <p><strong>Krok 3:</strong> Całkujemy i wracamy do $x$ ($t = \\sqrt[12]{x}$):</p>
+          $$= 12\\left(\\frac{t^3}{3} - \\frac{t^2}{2}\\right) + C = 4t^3 - 6t^2 + C = 4\\sqrt[4]{x} - 6\\sqrt[6]{x} + C$$
+        `
+      },
+      {
+        id: 't_z5',
+        topic: 'calki',
+        level: 4,
+        levelName: 'Poziom 4: Zaawansowane / Boss',
+        source: 'Wykład 07, Przykład 17 (I podst. Eulera)',
+        question: 'Wyprowadź ważny wzór tablicowy za pomocą I podstawienia Eulera: $$\\int \\frac{dx}{\\sqrt{x^2 + K}} \\quad (K \\neq 0)$$',
+        hint: 'Ponieważ współczynnik przy $x^2$ wynosi $a = 1 > 0$, zastosuj pierwsze podstawienie Eulera: $\\sqrt{x^2 + K} = t - x$.',
+        solution: `
+          <p><strong>Krok 1:</strong> Podstawiamy $\\sqrt{x^2 + K} = t - x$. Podnosimy obustronnie do kwadratu:</p>
+          $$x^2 + K = t^2 - 2tx + x^2 \\implies 2tx = t^2 - K \\implies x = \\frac{t^2 - K}{2t}$$
+          <p><strong>Krok 2:</strong> Wyliczamy różniczkę $dx$ oraz pierwiastek $\\sqrt{x^2+K}$:</p>
+          $$dx = \\frac{2t \\cdot 2t - (t^2-K)\\cdot 2}{4t^2}\\,dt = \\frac{t^2 + K}{2t^2}\\,dt$$
+          $$\\sqrt{x^2 + K} = t - \\frac{t^2 - K}{2t} = \\frac{t^2 + K}{2t}$$
+          <p><strong>Krok 3:</strong> Podstawiamy do całki — niemal wszystko się skraca!</p>
+          $$\\int \\frac{1}{\\frac{t^2+K}{2t}} \\cdot \\frac{t^2+K}{2t^2}\\,dt = \\int \\frac{dt}{t} = \\ln|t| + C = \\ln\\left|x + \\sqrt{x^2 + K}\\right| + C$$
+        `
+      },
+      {
+        id: 't_z6',
+        topic: 'calki',
+        level: 4,
+        levelName: 'Poziom 4: Zaawansowane / Boss',
+        source: 'Wykład 07, Przykład 18 (Współczynniki nieoznaczone)',
+        question: 'Oblicz całkę metodą współczynników nieoznaczonych: $$\\int \\frac{x^2 + 2x}{\\sqrt{1 - x^2}}\\,dx$$',
+        hint: 'Zapisz równość $\\int \\frac{x^2+2x}{\\sqrt{1-x^2}}\\,dx = (Ax+B)\\sqrt{1-x^2} + \\lambda \\int \\frac{dx}{\\sqrt{1-x^2}}$, zróżniczkuj stronami i porównaj wielomiany.',
+        solution: `
+          <p><strong>Krok 1:</strong> Ponieważ licznik ma stopień $2$, wielomian $Q_{n-1}(x)$ ma stopień $1$:</p>
+          $$\\int \\frac{x^2+2x}{\\sqrt{1-x^2}}\\,dx = (Ax+B)\\sqrt{1-x^2} + \\lambda \\int \\frac{dx}{\\sqrt{1-x^2}}$$
+          <p><strong>Krok 2:</strong> Różniczkujemy stronami i mnożymy przez $\\sqrt{1-x^2}$:</p>
+          $$\\frac{x^2+2x}{\\sqrt{1-x^2}} = A\\sqrt{1-x^2} + (Ax+B)\\frac{-x}{\\sqrt{1-x^2}} + \\frac{\\lambda}{\\sqrt{1-x^2}} \\quad \\Big|\\cdot \\sqrt{1-x^2}$$
+          $$x^2 + 2x = A(1-x^2) - Ax^2 - Bx + \\lambda = -2Ax^2 - Bx + (A + \\lambda)$$
+          <p><strong>Krok 3:</strong> Porównujemy współczynniki przy potęgach $x$:</p>
+          $$\\begin{cases} -2A = 1 \\implies A = -\\frac{1}{2} \\\\ -B = 2 \\implies B = -2 \\\\ A + \\lambda = 0 \\implies \\lambda = \\frac{1}{2} \\end{cases}$$
+          <p><strong>Krok 4 (Odpowiedź):</strong></p>
+          $$\\int \\frac{x^2+2x}{\\sqrt{1-x^2}}\\,dx = \\left(-\\frac{1}{2}x - 2\\right)\\sqrt{1-x^2} + \\frac{1}{2}\\arcsin x + C$$
+        `
+      }
+    ];
+
+    // ===========================================================
+    // 3. PYTANIA DO TRENERA WYBORU METODY (15 pytań)
+    // ===========================================================
+    const TRAINER_DATA = [
+      {
+        source: 'Lista 8, zad. II.5',
+        expr: '$$\\int \\frac{x}{5 + x^2}\\,dx$$',
+        options: [
+          'Podstawienie $t = 5 + x^2$ (lub wzór logarytmiczny $\\frac{1}{2}\\ln(5+x^2)$)',
+          'Rozkład na ułamki proste pierwszego rodzaju',
+          'Całkowanie przez części z $u = x$ i $v\' = \\frac{1}{5+x^2}$',
+          'Uniwersalne podstawienie trygonometryczne $t = \\tan\\frac{x}{2}$'
+        ],
+        correct: 0,
+        explanation: 'W liczniku stoi $x$, czyli połowa pochodnej mianownika $(5+x^2)\' = 2x$. Podstawienie $t = 5+x^2$ (lub gotowy wzór $\\int \\frac{f\'}{f}dx = \\ln|f|+C$) rozwiązuje całkę w jednej linijce!'
+      },
+      {
+        source: 'Lista 8, zad. III.11',
+        expr: '$$\\int x \\ln x\\,dx$$',
+        options: [
+          'Podstawienie $t = \\ln x$',
+          'Całkowanie przez części: $u = \\ln x, \\; v\' = x$',
+          'Całkowanie przez części: $u = x, \\; v\' = \\ln x$',
+          'Rozwinięcie we wzór Maclaurina'
+        ],
+        correct: 1,
+        explanation: 'Zgodnie z regułą LIATE funkcja logarytmiczna stoi najwyżej, więc zawsze bierzemy ją jako $u = \\ln x$ (różniczkujemy ją do $\\frac{1}{x}$), a wielomian $x$ jako $v\'$.'
+      },
+      {
+        source: 'Wykład 06, Przykład 3',
+        expr: '$$y = x^{\\sin x} \\quad (x > 0)$$',
+        options: [
+          'Wzór na pochodną potęgi: $y\' = \\sin x \\cdot x^{\\sin x - 1}$',
+          'Wzór na pochodną wykładniczą: $y\' = x^{\\sin x} \\ln x$',
+          'Pochodna logarytmiczna: przepisanie jako $y = e^{\\sin x \\cdot \\ln x}$',
+          'Reguła de l\'Hospitala'
+        ],
+        correct: 2,
+        explanation: 'Zarówno podstawa ($x$), jak i wykładnik ($\\sin x$) są funkcjami zmiennej $x$. Jedyną poprawną metodą jest zamiana na $e^{\\sin x \\cdot \\ln x}$ i zróżniczkowanie funkcji złożonej.'
+      },
+      {
+        source: 'Lista 8, zad. V.1',
+        expr: '$$\\int \\frac{dx}{2\\sin x + \\cos x + 3}$$',
+        options: [
+          'Podstawienie $t = \\sin x$',
+          'Całkowanie przez części',
+          'Uniwersalne Podstawienie Trygonometryczne $t = \\tan\\frac{x}{2}$',
+          'Podstawienie Eulera'
+        ],
+        correct: 2,
+        explanation: 'W mianowniku mamy liniową kombinację $\\sin x$ oraz $\\cos x$ w pierwszych potęgach — nie ma jak wydzielić $dt = \\cos x\\,dx$. Tutaj idealnie wchodzi UPT $t = \\tan\\frac{x}{2}$.'
+      },
+      {
+        source: 'Wykład 07, Przykład 18',
+        expr: '$$\\int \\frac{x^2 + 2x}{\\sqrt{1 - x^2}}\\,dx$$',
+        options: [
+          'Metoda współczynników nieoznaczonych: $(Ax+B)\\sqrt{1-x^2} + \\lambda \\int \\frac{dx}{\\sqrt{1-x^2}}$',
+          'Rozkład na ułamki proste',
+          'Podstawienie $t = \\sqrt[12]{x}$',
+          'Podstawienie $t = \\tan x$'
+        ],
+        correct: 0,
+        explanation: 'Gdy całka ma postać $\\frac{P_n(x)}{\\sqrt{ax^2+bx+c}}$, metoda współczynników nieoznaczonych omija żmudne rachunki Eulera i sprowadza zadanie do prostego układu równań.'
+      },
+      {
+        source: 'Lista 8, zad. V.7',
+        expr: '$$\\int \\frac{\\cos^3 x}{\\sin x}\\,dx$$',
+        options: [
+          'Uniwersalne podstawienie $t = \\tan\\frac{x}{2}$',
+          'Podstawienie $t = \\sin x$ (po zapisaniu $\\cos^3 x = (1 - \\sin^2 x)\\cos x$)',
+          'Całkowanie przez części',
+          'Podstawienie $t = \\cos x$'
+        ],
+        correct: 1,
+        explanation: 'Cosinus występuje w nieparzystej potędze ($3$). Odłączamy jeden czynnik $\\cos x\\,dx$ jako różniczkę $dt$, a pozostałe $\\cos^2 x$ zamieniamy na $1 - t^2$ dla $t = \\sin x$.'
+      },
+      {
+        source: 'Lista 8, zad. IV.6',
+        expr: '$$\\int \\frac{x^3 - 3x - 1}{x^2 - x - 2}\\,dx$$',
+        options: [
+          'Od razu rozkład na ułamki proste $\\frac{A}{x-2} + \\frac{B}{x+1}$',
+          'Najpierw dzielenie wielomianów (ułamek niewłaściwy: stopień licznika $3 \\ge 2$)',
+          'Podstawienie $t = x^2 - x - 2$',
+          'Całkowanie przez części'
+        ],
+        correct: 1,
+        explanation: 'Klasyczna pułapka! Rozkład na ułamki proste działa TYLKO dla ułamków właściwych ($n < m$). Ponieważ $3 \\ge 2$, trzeba najpierw wykonać dzielenie pisemne wielomianów.'
+      },
+      {
+        source: 'Lista 8, zad. II.20',
+        expr: '$$\\int \\frac{(\\arcsin x)^3}{\\sqrt{1 - x^2}}\\,dx$$',
+        options: [
+          'Trzykrotne całkowanie przez części',
+          'Podstawienie $t = \\arcsin x$ (wtedy $dt = \\frac{dx}{\\sqrt{1-x^2}}$)',
+          'Podstawienie Eulera $\\sqrt{1-x^2} = tx + 1$',
+          'Podstawienie $t = 1 - x^2$'
+        ],
+        correct: 1,
+        explanation: 'Obok potęgi $\\arcsin x$ stoi dokładnie jej pochodna $\\frac{1}{\\sqrt{1-x^2}}$. Podstawienie $t = \\arcsin x$ zamienia całkę na banalne $\\int t^3\\,dt$.'
+      },
+      {
+        source: 'Lista 8, zad. V.23',
+        expr: '$$\\int \\frac{\\sqrt{x}}{\\sqrt{x} - \\sqrt[3]{x}}\\,dx$$',
+        options: [
+          'Podstawienie $t = \\sqrt[6]{x}$ (ponieważ $\\operatorname{NWW}(2, 3) = 6$)',
+          'Całkowanie przez części',
+          'Pierwsze podstawienie Eulera',
+          'Wzór logarytmiczny $\\ln|\\sqrt{x}-\\sqrt[3]{x}|$'
+        ],
+        correct: 0,
+        explanation: 'W całce występują pierwiastki stopni $2$ i $3$ z samego $x$. Podstawienie $t = \\sqrt[6]{x}$ ($x = t^6, \\, dx = 6t^5\\,dt$) natychmiast usuwa wszystkie pierwiastki.'
+      },
+      {
+        source: 'Wykład 07, Przykład 7',
+        expr: '$$\\int e^{2x} \\cos x\\,dx$$',
+        options: [
+          'Podstawienie $t = 2x$',
+          'Dwukrotne całkowanie przez części (całka powracająca)',
+          'Zamiana $\\cos x$ na szereg Taylora',
+          'Podstawienie $t = \\cos x$'
+        ],
+        correct: 1,
+        explanation: 'Iloczyn funkcji wykładniczej i trygonometrycznej nigdy nie wygasa przy różniczkowaniu — po dwóch krokach przez części wracamy do wyjściowej całki i wyliczamy ją z równania.'
+      },
+      {
+        source: 'Lista 8, zad. V.14',
+        expr: '$$\\int \\frac{dx}{(\\sin x + \\cos x)^2}$$',
+        options: [
+          'Podstawienie $t = \\tan x$ (po wyciągnięciu $\\cos^2 x$ przed nawias)',
+          'Podstawienie $t = \\sin x + \\cos x$',
+          'Całkowanie przez części',
+          'Podstawienie $t = x^2$'
+        ],
+        correct: 0,
+        explanation: 'Funkcja jest parzysta względem pary $(\\sin x, \\cos x)$ — po podzieleniu licznika i mianownika przez $\\cos^2 x$ dostajemy $\\int \\frac{1/\\cos^2 x}{(1+\\tan x)^2}dx$, więc $t = \\tan x$ działa błyskawicznie.'
+      },
+      {
+        source: 'Lista 8, zad. IV.2',
+        expr: '$$\\int \\frac{3x - 5}{x^2 + 6x + 18}\\,dx$$',
+        options: [
+          'Rozkład na dwa ułamki liniowe z miejscami zerowymi mianownika',
+          'Wydzielenie pochodnej mianownika $(2x+6)$ w liczniku, a potem $\\arctan$ z postaci kanonicznej',
+          'Podstawienie $t = 3x - 5$',
+          'Całkowanie przez części'
+        ],
+        correct: 1,
+        explanation: 'Wyróżnik mianownika $\\Delta = 36 - 72 = -36 < 0$ (brak pierwiastków rzeczywistych). To ułamek prosty III rodzaju: licznik rozbijamy na $\\frac{3}{2}(2x+6) - 14$.'
+      },
+      {
+        source: 'Wykład 06, Przykład 6',
+        expr: '$$\\text{Oszacuj } \\sin(0{,}02) \\text{ lub } e^{0{,}01} \\text{ w pamięci (podejście inżynierskie)}$$',
+        options: [
+          'Zastosowanie różniczki w $x_0 = 0$: $\\sin(\\Delta x) \\approx \\Delta x$ oraz $e^{\\Delta x} \\approx 1 + \\Delta x$',
+          'Całkowanie przez podstawienie',
+          'Twierdzenie Rolle\'a',
+          'Obliczenie asymptoty ukośnej'
+        ],
+        correct: 0,
+        explanation: 'Z definicji różniczki $f(0 + \\Delta x) \\approx f(0) + f\'(0)\\Delta x$. Ponieważ $(\\sin x)\'|_0 = 1$ i $(e^x)\'|_0 = 1$, dla małych $\\Delta x$ mamy $\\sin(\\Delta x) \\approx \\Delta x$ oraz $e^{\\Delta x} \\approx 1+\\Delta x$.'
+      },
+      {
+        source: 'Lista 8, zad. V.28',
+        expr: '$$\\int \\frac{1}{x^2} \\sqrt{\\frac{1+x}{x}}\\,dx$$',
+        options: [
+          'Podstawienie całego pierwiastka: $t = \\sqrt{\\frac{1+x}{x}}$',
+          'Całkowanie przez części z $u = \\frac{1}{x^2}$',
+          'Uniwersalne podstawienie trygonometryczne',
+          'Wzór na pochodną ilorazu'
+        ],
+        correct: 0,
+        explanation: 'Mamy tu pierwiastek z wyrażenia homograficznego $\\frac{ax+b}{cx+d}$. Podstawienie $t = \\sqrt{\\frac{1+x}{x}}$ ($t^2 = 1 + \\frac{1}{x}$) daje tu wręcz natychmiastowe $2t\\,dt = -\\frac{1}{x^2}\\,dx$!'
+      },
+      {
+        source: 'Wykład 06, Twierdzenie 18',
+        expr: '$$f\'(2) = f\'\'(2) = f\'\'\'(2) = 0, \\quad f^{(4)}(2) = \\ln 0{,}7$$',
+        options: [
+          'Funkcja $f$ ma maksimum lokalne w punkcie $x = 2$',
+          'Funkcja $f$ ma minimum lokalne w punkcie $x = 2$',
+          'Funkcja $f$ nie ma ekstremum lokalnego w punkcie $x = 2$',
+          'Funkcja $f$ nie jest ciągła w punkcie $x = 2$'
+        ],
+        correct: 0,
+        explanation: 'Pierwsza niezerowa pochodna ma rząd parzysty ($n = 4$), a jej wartość wynosi $f^{(4)}(2) = \\ln 0{,}7 < 0$ (ponieważ $0{,}7 < 1$). Z Twierdzenia 18 wynika, że funkcja ma w punkcie $2$ maksimum lokalne!'
+      }
+    ];
+
+    // ===========================================================
+    // 4. STAN APLIKACJI I LOCALSTORAGE
+    // ===========================================================
+    const STORAGE_KEY = 'ps_lobos_calculus_state_v1';
+
+    let appState = {
+      theme: 'light',
+      activeTab: 'flashcards',
+      fcCategory: 'all',
+      fcOnlyReview: false,
+      fcOrder: FLASHCARDS_DATA.map(c => c.id),
+      fcIndex: 0,
+      fcFlipped: false,
+      fcStatus: {}, // { [id]: 'mastered' | 'review' }
+      taskTopic: 'all',
+      taskLevel: 'all',
+      taskHideCompleted: false,
+      completedTasks: {}, // { [id]: true }
+      trainerIndex: 0,
+      trainerCorrectCount: 0,
+      trainerAnsweredCount: 0,
+      trainerStreak: 0,
+      trainerAnsweredCurrent: false,
+      trainerOrder: [] // kolejność wyświetlania opcji bieżącego pytania (indeksy oryginalne)
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+          // Ensure all flashcard IDs exist in fcOrder
+          const validIds = new Set(FLASHCARDS_DATA.map(c => c.id));
+          appState.fcOrder = (appState.fcOrder || []).filter(id => validIds.has(id));
+          FLASHCARDS_DATA.forEach(c => {
+            if (!appState.fcOrder.includes(c.id)) appState.fcOrder.push(c.id);
+          });
+        }
+      } catch (e) {
+        console.warn('Nie udało się odczytać stanu z localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: appState.theme,
+          fcStatus: appState.fcStatus,
+          completedTasks: appState.completedTasks,
+          trainerCorrectCount: appState.trainerCorrectCount,
+          trainerAnsweredCount: appState.trainerAnsweredCount,
+          trainerStreak: appState.trainerStreak
+        }));
+      } catch (e) {
+        console.warn('Nie udało się zapisać stanu:', e);
+      }
+      updateGlobalProgress();
+    }
+
+    // ===========================================================
+    // 5. POMOCNICZE FUNKCJE UI & KATEX
+    // ===========================================================
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          console.error('KaTeX render error:', err);
+        }
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 dark:bg-slate-700 text-white'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme;
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+      saveState();
+      if (appState.activeTab === 'lab') {
+        drawLabCanvas();
+      }
+    }
+
+    function updateGlobalProgress() {
+      const totalFc = FLASHCARDS_DATA.length;
+      const masteredFc = Object.values(appState.fcStatus).filter(v => v === 'mastered').length;
+      const reviewFc = Object.values(appState.fcStatus).filter(v => v === 'review').length;
+
+      const totalTasks = TASKS_DATA.length;
+      const doneTasks = Object.keys(appState.completedTasks).filter(k => appState.completedTasks[k]).length;
+
+      const totalItems = totalFc + totalTasks;
+      const doneItems = masteredFc + doneTasks;
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      document.getElementById('globalProgressText').textContent = `${pct}%`;
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('badgeFlashcards').textContent = `${masteredFc}/${totalFc}`;
+      document.getElementById('badgeTasks').textContent = `${doneTasks}/${totalTasks}`;
+      document.getElementById('reviewCountText').textContent = reviewFc;
+    }
+
+    // ===========================================================
+    // 6. LOGIKA ZAKŁADKI 1: SYSTEM FISZEK
+    // ===========================================================
+    function getFilteredFlashcards() {
+      const cardMap = new Map(FLASHCARDS_DATA.map(c => [c.id, c]));
+      return appState.fcOrder
+        .map(id => cardMap.get(id))
+        .filter(card => {
+          if (!card) return false;
+          if (appState.fcCategory !== 'all' && card.cat !== appState.fcCategory) return false;
+          if (appState.fcOnlyReview && appState.fcStatus[card.id] !== 'review') return false;
+          return true;
+        });
+    }
+
+    function updateFlashcardCounts() {
+      document.getElementById('count-all').textContent = FLASHCARDS_DATA.length;
+      ['pochodne', 'calki', 'twierdzenia', 'strategie'].forEach(cat => {
+        const cnt = FLASHCARDS_DATA.filter(c => c.cat === cat).length;
+        const el = document.getElementById(`count-${cat}`);
+        if (el) el.textContent = cnt;
+      });
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredFlashcards();
+      const cardInner = document.getElementById('fcCardInner');
+      const frontTag = document.getElementById('fcFrontTag');
+      const frontContent = document.getElementById('fcFrontContent');
+      const backContent = document.getElementById('fcBackContent');
+      const backNote = document.getElementById('fcBackNote');
+      const posLabel = document.getElementById('fcPositionLabel');
+      const statusBadge = document.getElementById('fcStatusBadge');
+
+      if (list.length === 0) {
+        posLabel.textContent = 'Brak fiszek w tym widoku';
+        statusBadge.textContent = 'Pusto';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        frontTag.textContent = 'Informacja';
+        frontContent.innerHTML = 'Brak fiszek oznaczonych jako „Do powtórki” w tej kategorii. Odznacz filtr lub przełącz kategorię!';
+        backContent.innerHTML = 'Świetna robota!';
+        backNote.innerHTML = '';
+        appState.fcFlipped = false;
+        cardInner.classList.remove('rotate-y-180');
+        return;
+      }
+
+      if (appState.fcIndex >= list.length) appState.fcIndex = 0;
+      if (appState.fcIndex < 0) appState.fcIndex = list.length - 1;
+
+      const card = list[appState.fcIndex];
+      posLabel.textContent = `Fiszka ${appState.fcIndex + 1} z ${list.length}`;
+
+      const st = appState.fcStatus[card.id];
+      if (st === 'mastered') {
+        statusBadge.textContent = '✅ Opanowana';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+      } else if (st === 'review') {
+        statusBadge.textContent = '🔁 Do powtórki';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+      } else {
+        statusBadge.textContent = 'Nowa';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      }
+
+      frontTag.textContent = card.catLabel;
+      frontContent.innerHTML = card.front;
+      backContent.innerHTML = card.back;
+      backNote.innerHTML = `💡 <strong>Wskazówka:</strong> ${card.note}`;
+
+      if (appState.fcFlipped) {
+        cardInner.classList.add('rotate-y-180');
+      } else {
+        cardInner.classList.remove('rotate-y-180');
+      }
+
+      renderMath(document.getElementById('fcCardWrapper'));
+    }
+
+    // Zamiast od razu podmieniać treść (widać wtedy odpowiedź nowej fiszki
+    // podczas obrotu), najpierw obracamy kartę awersem do góry i dopiero potem renderujemy.
+    let fcRenderTimer = null;
+    function renderFlashcardSafely(wasFlipped) {
+      clearTimeout(fcRenderTimer);
+      if (wasFlipped) {
+        document.getElementById('fcCardInner').classList.remove('rotate-y-180');
+        fcRenderTimer = setTimeout(renderFlashcard, 300);
+      } else {
+        renderFlashcard();
+      }
+    }
+
+    function flipFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      appState.fcFlipped = !appState.fcFlipped;
+      const cardInner = document.getElementById('fcCardInner');
+      if (appState.fcFlipped) {
+        cardInner.classList.add('rotate-y-180');
+      } else {
+        cardInner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      const wasFlipped = appState.fcFlipped;
+      appState.fcFlipped = false;
+      appState.fcIndex = (appState.fcIndex + 1) % list.length;
+      renderFlashcardSafely(wasFlipped);
+    }
+
+    function prevFlashcard() {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      const wasFlipped = appState.fcFlipped;
+      appState.fcFlipped = false;
+      appState.fcIndex = (appState.fcIndex - 1 + list.length) % list.length;
+      renderFlashcardSafely(wasFlipped);
+    }
+
+    function markFlashcard(status) {
+      const list = getFilteredFlashcards();
+      if (list.length === 0) return;
+      const card = list[appState.fcIndex];
+      appState.fcStatus[card.id] = status;
+      saveState();
+      showToast(status === 'mastered' ? 'Oznaczono jako opanowane!' : 'Dodano do powtórek!', status === 'mastered' ? 'success' : 'warning');
+      const wasFlipped = appState.fcFlipped;
+      appState.fcFlipped = false;
+      const updatedList = getFilteredFlashcards();
+      if (updatedList.length > 0 && !(appState.fcOnlyReview && status === 'mastered')) {
+        appState.fcIndex = (appState.fcIndex + 1) % updatedList.length;
+      }
+      renderFlashcardSafely(wasFlipped);
+    }
+
+    function shuffleFlashcards() {
+      for (let i = appState.fcOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [appState.fcOrder[i], appState.fcOrder[j]] = [appState.fcOrder[j], appState.fcOrder[i]];
+      }
+      const wasFlipped = appState.fcFlipped;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      renderFlashcardSafely(wasFlipped);
+      showToast('Potasowano talię fiszek!', 'info');
+    }
+
+    // ===========================================================
+    // 7. LOGIKA ZAKŁADKI 2: BAZA ZADAŃ
+    // ===========================================================
+    function renderTasks() {
+      const container = document.getElementById('tasksListContainer');
+      const filtered = TASKS_DATA.filter(t => {
+        if (appState.taskTopic !== 'all' && t.topic !== appState.taskTopic) return false;
+        if (appState.taskLevel !== 'all' && String(t.level) !== String(appState.taskLevel)) return false;
+        if (appState.taskHideCompleted && appState.completedTasks[t.id]) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center">
+            <p class="text-base font-semibold text-slate-700 dark:text-slate-300">Brak zadań spełniających wybrane kryteria filtrowania.</p>
+            <p class="text-xs text-slate-500 mt-1">Zmień filtr działu, poziomu lub odznacz opcję „Ukryj już zaliczone”.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const levelStyles = {
+        1: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+        2: 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+        3: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+        4: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+      };
+
+      container.innerHTML = filtered.map(task => {
+        const isDone = !!appState.completedTasks[task.id];
+        return `
+          <article class="bg-white dark:bg-slate-900 border ${isDone ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4 transition">
+            <div class="space-y-3">
+              <!-- Badges Row -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${levelStyles[task.level]}">
+                    ${task.levelName}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    ${task.source}
+                  </span>
+                </div>
+                <button data-complete-id="${task.id}" type="button" class="toggle-complete-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                  isDone
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 hover:text-emerald-700'
+                }">
+                  <span>${isDone ? '✅ Zaliczono' : '⬜ Zalicz'}</span>
+                </button>
+              </div>
+
+              <!-- Problem Text -->
+              <div class="text-sm sm:text-base font-medium text-slate-900 dark:text-white leading-relaxed pt-1">
+                ${task.question}
+              </div>
+            </div>
+
+            <!-- Action Buttons & Collapsible Panels -->
+            <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex flex-wrap gap-2">
+                <button data-toggle-hint="${task.id}" type="button" class="hint-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition">
+                  💡 Pokaż podpowiedź
+                </button>
+                <button data-toggle-sol="${task.id}" type="button" class="sol-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800/70 hover:bg-brand-100 dark:hover:bg-brand-900/70 transition">
+                  📖 Rozwiązanie krok po kroku
+                </button>
+              </div>
+
+              <!-- Hint Box -->
+              <div id="hint-${task.id}" class="hidden p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+                <strong>Pierwszy krok:</strong> ${task.hint}
+              </div>
+
+              <!-- Solution Box -->
+              <div id="sol-${task.id}" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-800 dark:text-slate-200 space-y-2 leading-relaxed">
+                ${task.solution}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderMath(container);
+    }
+
+    // ===========================================================
+    // 8. LOGIKA ZAKŁADKI 3: TRENER WYBORU METODY
+    // ===========================================================
+    function renderTrainer() {
+      const q = TRAINER_DATA[appState.trainerIndex % TRAINER_DATA.length];
+      appState.trainerAnsweredCurrent = false;
+
+      document.getElementById('trainerScore').textContent = `${appState.trainerCorrectCount} / ${appState.trainerAnsweredCount}`;
+      document.getElementById('trainerStreak').textContent = appState.trainerStreak;
+      document.getElementById('trainerQNumber').textContent = `Pytanie ${(appState.trainerIndex % TRAINER_DATA.length) + 1} z ${TRAINER_DATA.length}`;
+      document.getElementById('trainerQSource').textContent = q.source;
+      document.getElementById('trainerExpression').innerHTML = q.expr;
+
+      const feedback = document.getElementById('trainerFeedback');
+      feedback.classList.add('hidden');
+      document.getElementById('trainerNextBtn').classList.add('hidden');
+
+      // Losowa kolejność opcji (Fisher–Yates), żeby poprawna odpowiedź nie miała stałej pozycji
+      appState.trainerOrder = q.options.map((_, i) => i);
+      for (let i = appState.trainerOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [appState.trainerOrder[i], appState.trainerOrder[j]] = [appState.trainerOrder[j], appState.trainerOrder[i]];
+      }
+
+      const optionsContainer = document.getElementById('trainerOptions');
+      optionsContainer.innerHTML = appState.trainerOrder.map((origIdx, idx) => `
+        <button data-opt-idx="${idx}" type="button" class="trainer-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-400 dark:hover:border-brand-500 text-sm font-medium text-slate-800 dark:text-slate-100 transition flex items-start gap-3">
+          <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+            ${String.fromCharCode(65 + idx)}
+          </span>
+          <span>${q.options[origIdx]}</span>
+        </button>
+      `).join('');
+
+      renderMath(document.getElementById('tab-trainer'));
+    }
+
+    function handleTrainerAnswer(selectedIdx) {
+      if (appState.trainerAnsweredCurrent) return;
+      appState.trainerAnsweredCurrent = true;
+
+      const q = TRAINER_DATA[appState.trainerIndex % TRAINER_DATA.length];
+      // selectedIdx to pozycja na ekranie – mapujemy ją na indeks oryginalny
+      const selectedOrig = appState.trainerOrder[selectedIdx];
+      const isCorrect = selectedOrig === q.correct;
+
+      appState.trainerAnsweredCount++;
+      if (isCorrect) {
+        appState.trainerCorrectCount++;
+        appState.trainerStreak++;
+      } else {
+        appState.trainerStreak = 0;
+      }
+      saveState();
+
+      document.getElementById('trainerScore').textContent = `${appState.trainerCorrectCount} / ${appState.trainerAnsweredCount}`;
+      document.getElementById('trainerStreak').textContent = appState.trainerStreak;
+
+      const buttons = document.querySelectorAll('.trainer-opt-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (appState.trainerOrder[idx] === q.correct) {
+          btn.className = 'trainer-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-sm font-semibold text-emerald-900 dark:text-emerald-200 flex items-start gap-3';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'trainer-opt-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-sm font-semibold text-rose-900 dark:text-rose-200 flex items-start gap-3';
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      const feedback = document.getElementById('trainerFeedback');
+      const fbTitle = document.getElementById('trainerFeedbackTitle');
+      const fbBody = document.getElementById('trainerFeedbackBody');
+
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'dark:bg-emerald-950/40', 'border-emerald-300', 'dark:border-emerald-800', 'text-emerald-900', 'dark:text-emerald-200', 'bg-rose-50', 'dark:bg-rose-950/40', 'border-rose-300', 'dark:border-rose-800', 'text-rose-900', 'dark:text-rose-200');
+      if (isCorrect) {
+        feedback.classList.add('bg-emerald-50', 'dark:bg-emerald-950/40', 'border-emerald-300', 'dark:border-emerald-800', 'text-emerald-900', 'dark:text-emerald-200');
+        fbTitle.textContent = '✅ Trafny wybór!';
+      } else {
+        feedback.classList.add('bg-rose-50', 'dark:bg-rose-950/40', 'border-rose-300', 'dark:border-rose-800', 'text-rose-900', 'dark:text-rose-200');
+        fbTitle.textContent = '❌ Tym razem inna metoda jest właściwa';
+      }
+      fbBody.innerHTML = q.explanation;
+
+      document.getElementById('trainerNextBtn').classList.remove('hidden');
+      renderMath(feedback);
+    }
+
+    // ===========================================================
+    // 9. LOGIKA ZAKŁADKI 4: LABORATORIUM WIZUALNE (HTML5 CANVAS)
+    // ===========================================================
+    const LAB_FUNCTIONS = {
+      cubic: {
+        view: { yMin: -17, yMax: 17, yStep: 4 }, // f'(2,5) = 15,75 musi się mieścić
+        label: 'f(x) = x^3 - 3x',
+        dfLabel: "f'(x) = 3x^2 - 3",
+        FLabel: 'F(x) = \\frac{1}{4}x^4 - \\frac{3}{2}x^2',
+        f: x => x * x * x - 3 * x,
+        df: x => 3 * x * x - 3,
+        F: x => 0.25 * Math.pow(x, 4) - 1.5 * x * x
+      },
+      sin: {
+        label: 'f(x) = \\sin x',
+        dfLabel: "f'(x) = \\cos x",
+        FLabel: 'F(x) = -\\cos x',
+        f: x => Math.sin(x),
+        df: x => Math.cos(x),
+        F: x => -Math.cos(x)
+      },
+      gauss: {
+        label: 'f(x) = x e^{-x^2/2}',
+        dfLabel: "f'(x) = (1 - x^2)e^{-x^2/2}",
+        FLabel: 'F(x) = -e^{-x^2/2}',
+        f: x => x * Math.exp(-0.5 * x * x),
+        df: x => (1 - x * x) * Math.exp(-0.5 * x * x),
+        F: x => -Math.exp(-0.5 * x * x)
+      }
+    };
+
+    function drawLabCanvas() {
+      const container = document.getElementById('labCanvasContainer');
+      const canvas = document.getElementById('labCanvas');
+      if (!container || !canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      // Clear background
+      ctx.fillStyle = isDark ? '#020617' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+
+      // Coordinate system: x in [-3.5, 3.5], zakres Y zależy od funkcji (domyślnie [-4.5, 4.5])
+      const fnKey = document.getElementById('labFuncSelect').value;
+      const fnObj = LAB_FUNCTIONS[fnKey];
+      const view = fnObj.view || { yMin: -4.5, yMax: 4.5, yStep: 1 };
+      const xMin = -3.5, xMax = 3.5;
+      const yMin = view.yMin, yMax = view.yMax;
+      const toPxX = x => ((x - xMin) / (xMax - xMin)) * width;
+      const toPxY = y => height - ((y - yMin) / (yMax - yMin)) * height;
+
+      // Grid lines
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1;
+      for (let gx = -3; gx <= 3; gx++) {
+        const px = toPxX(gx);
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, height);
+        ctx.stroke();
+      }
+      for (let gy = Math.ceil(yMin / view.yStep) * view.yStep; gy <= yMax; gy += view.yStep) {
+        const py = toPxY(gy);
+        ctx.beginPath();
+        ctx.moveTo(0, py);
+        ctx.lineTo(width, py);
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = isDark ? '#64748b' : '#475569';
+      ctx.lineWidth = 1.5;
+      // X axis
+      ctx.beginPath();
+      ctx.moveTo(0, toPxY(0));
+      ctx.lineTo(width, toPxY(0));
+      ctx.stroke();
+      // Y axis
+      ctx.beginPath();
+      ctx.moveTo(toPxX(0), 0);
+      ctx.lineTo(toPxX(0), height);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.font = '11px Inter, sans-serif';
+      for (let gx = -3; gx <= 3; gx++) {
+        if (gx !== 0) ctx.fillText(String(gx), toPxX(gx) + 3, toPxY(0) + 13);
+      }
+      for (let gy = Math.ceil(yMin / view.yStep) * view.yStep; gy <= yMax; gy += view.yStep) {
+        if (gy !== 0) ctx.fillText(String(gy), toPxX(0) + 5, toPxY(gy) - 3);
+      }
+
+      const x0 = parseFloat(document.getElementById('labX0Slider').value);
+      const C = parseFloat(document.getElementById('labCSlider').value);
+
+      function plotCurve(fn, color, lineWidth = 2.5, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (dashed) ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        const steps = 300;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = fn(x);
+          const px = toPxX(x);
+          const py = toPxY(y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1. Plot F(x) + C (emerald)
+      plotCurve(x => fnObj.F(x) + C, '#10b981', 2.4, false);
+
+      // 2. Plot f'(x) (amber dashed)
+      plotCurve(fnObj.df, '#f59e0b', 2, true);
+
+      // 3. Plot f(x) (indigo/brand)
+      plotCurve(fnObj.f, '#6366f1', 3, false);
+
+      // 4. Plot tangent line at x0 (rose)
+      const y0 = fnObj.f(x0);
+      const slope = fnObj.df(x0);
+      const tangent = x => y0 + slope * (x - x0);
+      plotCurve(tangent, '#f43f5e', 2, false);
+
+      // Vertical helper line at x0
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(toPxX(x0), toPxY(0));
+      ctx.lineTo(toPxX(x0), toPxY(y0));
+      ctx.stroke();
+      ctx.restore();
+
+      // Points at (x0, f(x0)) and (x0, f'(x0))
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(toPxX(x0), toPxY(y0), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(toPxX(x0), toPxY(slope), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Update readout panel
+      const readout = document.getElementById('labReadout');
+      const trend = Math.abs(slope) < 0.04
+        ? '<span class="text-amber-600 dark:text-amber-400 font-bold">Punkt stacjonarny ($f\'(x_0) \\approx 0$)</span>'
+        : slope > 0
+          ? '<span class="text-emerald-600 dark:text-emerald-400 font-bold">Funkcja rosnąca ($f\'(x_0) > 0$)</span>'
+          : '<span class="text-rose-600 dark:text-rose-400 font-bold">Funkcja malejąca ($f\'(x_0) < 0$)</span>';
+
+      readout.innerHTML = `
+        <div><strong>Wzór funkcji:</strong> $${fnObj.label}$</div>
+        <div><strong>Pochodna:</strong> $${fnObj.dfLabel}$</div>
+        <div><strong>Całka:</strong> $\\int f(x)\\,dx = ${fnObj.FLabel} + C$</div>
+        <hr class="border-slate-200 dark:border-slate-800 my-1.5" />
+        <div>W punkcie $x_0 = ${x0.toFixed(2)}$:</div>
+        <div>• Wartość $f(x_0) = ${y0.toFixed(2)}$</div>
+        <div>• Nachylenie stycznej $f'(x_0) = \\tan\\alpha = ${slope.toFixed(2)}$</div>
+        <div>• Status: ${trend}</div>
+      `;
+      renderMath(readout);
+    }
+
+    // ===========================================================
+    // 10. NAWIGACJA I OBSŁUGA ZDARZEŃ
+    // ===========================================================
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        if (isTarget) {
+          btn.classList.add('active', 'bg-brand-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('active', 'bg-brand-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+
+      if (tabName === 'lab') {
+        requestAnimationFrame(drawLabCanvas);
+      }
+      renderMath(document.getElementById(`tab-${tabName}`));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme(appState.theme);
+      updateFlashcardCounts();
+      updateGlobalProgress();
+
+      // Render initial views
+      renderFlashcard();
+      renderTasks();
+      renderTrainer();
+
+      // Nav tabs click
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Theme toggles
+      const toggleTheme = () => applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+      document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+      document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+      // Reset modal
+      const modal = document.getElementById('confirmModal');
+      const openResetModal = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      document.getElementById('resetProgressBtn').addEventListener('click', openResetModal);
+      document.getElementById('resetProgressBtnMobile').addEventListener('click', openResetModal);
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        appState.fcStatus = {};
+        appState.completedTasks = {};
+        appState.trainerCorrectCount = 0;
+        appState.trainerAnsweredCount = 0;
+        appState.trainerStreak = 0;
+        appState.trainerIndex = 0;
+        saveState();
+        renderFlashcard();
+        renderTasks();
+        renderTrainer();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Wyczyszczono cały zapisany postęp.', 'info');
+      });
+
+      // Flashcards events
+      document.getElementById('fcCardWrapper').addEventListener('click', flipFlashcard);
+      document.getElementById('fcPrevBtn').addEventListener('click', prevFlashcard);
+      document.getElementById('fcNextBtn').addEventListener('click', nextFlashcard);
+      document.getElementById('fcReviewBtn').addEventListener('click', () => markFlashcard('review'));
+      document.getElementById('fcMasteredBtn').addEventListener('click', () => markFlashcard('mastered'));
+      document.getElementById('fcShuffleBtn').addEventListener('click', shuffleFlashcards);
+
+      document.getElementById('fcOnlyReview').addEventListener('change', e => {
+        appState.fcOnlyReview = e.target.checked;
+        const wasFlipped = appState.fcFlipped;
+        appState.fcIndex = 0;
+        appState.fcFlipped = false;
+        renderFlashcardSafely(wasFlipped);
+        // fokus na checkboxie blokował skróty klawiszowe (guard na INPUT)
+        e.target.blur();
+      });
+
+      document.querySelectorAll('.fc-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.fcCategory = btn.dataset.cat;
+          const wasFlipped = appState.fcFlipped;
+          appState.fcIndex = 0;
+          appState.fcFlipped = false;
+          document.querySelectorAll('.fc-cat-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-brand-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-slate-100', !active);
+            b.classList.toggle('dark:bg-slate-800', !active);
+            b.classList.toggle('text-slate-700', !active);
+            b.classList.toggle('dark:text-slate-300', !active);
+          });
+          renderFlashcardSafely(wasFlipped);
+        });
+      });
+
+      // Keyboard shortcuts for flashcards
+      document.addEventListener('keydown', e => {
+        if (appState.activeTab !== 'flashcards') return;
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.code === 'ArrowRight') {
+          nextFlashcard();
+        } else if (e.code === 'ArrowLeft') {
+          prevFlashcard();
+        } else if (e.key === '1') {
+          markFlashcard('review');
+        } else if (e.key === '2') {
+          markFlashcard('mastered');
+        }
+      });
+
+      // Tasks filters & delegation
+      document.querySelectorAll('.task-topic-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.taskTopic = btn.dataset.topic;
+          document.querySelectorAll('.task-topic-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-brand-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-slate-100', !active);
+            b.classList.toggle('dark:bg-slate-800', !active);
+            b.classList.toggle('text-slate-700', !active);
+            b.classList.toggle('dark:text-slate-300', !active);
+          });
+          renderTasks();
+        });
+      });
+
+      document.querySelectorAll('.task-level-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.taskLevel = btn.dataset.level;
+          document.querySelectorAll('.task-level-btn').forEach(b => {
+            const active = b === btn;
+            if (b.dataset.level === 'all') {
+              // „Wszystkie poziomy” ma wypełnione tło tylko, gdy jest wybrane
+              b.classList.toggle('bg-slate-800', active);
+              b.classList.toggle('dark:bg-slate-200', active);
+              b.classList.toggle('text-white', active);
+              b.classList.toggle('dark:text-slate-900', active);
+              b.classList.toggle('bg-slate-100', !active);
+              b.classList.toggle('dark:bg-slate-800', !active);
+              b.classList.toggle('text-slate-700', !active);
+              b.classList.toggle('dark:text-slate-300', !active);
+            } else {
+              b.classList.toggle('ring-2', active);
+              b.classList.toggle('ring-brand-500', active);
+            }
+          });
+          renderTasks();
+        });
+      });
+
+      document.getElementById('taskHideCompleted').addEventListener('change', e => {
+        appState.taskHideCompleted = e.target.checked;
+        renderTasks();
+      });
+
+      document.getElementById('tasksListContainer').addEventListener('click', e => {
+        const hintBtn = e.target.closest('.hint-btn');
+        if (hintBtn) {
+          const id = hintBtn.dataset.toggleHint;
+          const el = document.getElementById(`hint-${id}`);
+          el.classList.toggle('hidden');
+          renderMath(el);
+          return;
+        }
+
+        const solBtn = e.target.closest('.sol-btn');
+        if (solBtn) {
+          const id = solBtn.dataset.toggleSol;
+          const el = document.getElementById(`sol-${id}`);
+          el.classList.toggle('hidden');
+          renderMath(el);
+          return;
+        }
+
+        const compBtn = e.target.closest('.toggle-complete-btn');
+        if (compBtn) {
+          const id = compBtn.dataset.completeId;
+          appState.completedTasks[id] = !appState.completedTasks[id];
+          saveState();
+          renderTasks();
+          if (appState.completedTasks[id]) {
+            showToast('Zadanie oznaczone jako zaliczone!', 'success');
+          }
+        }
+      });
+
+      // Trainer delegation
+      document.getElementById('trainerOptions').addEventListener('click', e => {
+        const optBtn = e.target.closest('.trainer-opt-btn');
+        if (optBtn) {
+          handleTrainerAnswer(parseInt(optBtn.dataset.optIdx, 10));
+        }
+      });
+
+      document.getElementById('trainerNextBtn').addEventListener('click', () => {
+        appState.trainerIndex = (appState.trainerIndex + 1) % TRAINER_DATA.length;
+        renderTrainer();
+      });
+
+      document.getElementById('trainerRestartBtn').addEventListener('click', () => {
+        appState.trainerIndex = 0;
+        appState.trainerCorrectCount = 0;
+        appState.trainerAnsweredCount = 0;
+        appState.trainerStreak = 0;
+        saveState();
+        renderTrainer();
+        showToast('Zresetowano wynik w Trenerze!', 'info');
+      });
+
+      // Visual Lab listeners
+      document.getElementById('labFuncSelect').addEventListener('change', drawLabCanvas);
+      document.getElementById('labX0Slider').addEventListener('input', e => {
+        document.getElementById('labX0Val').textContent = parseFloat(e.target.value).toFixed(2);
+        drawLabCanvas();
+      });
+      document.getElementById('labCSlider').addEventListener('input', e => {
+        document.getElementById('labCVal').textContent = parseFloat(e.target.value).toFixed(2);
+        drawLabCanvas();
+      });
+      window.addEventListener('resize', () => {
+        if (appState.activeTab === 'lab') drawLabCanvas();
+      });
+
+      // Initial math render across whole document once KaTeX loads
+      setTimeout(() => renderMath(document.body), 120);
+    });
+  </script>
+</body>
+</html>
